@@ -1,0 +1,6 @@
+Synthesis prompt used (with Claude) to write demos/procurement/docs/*:
+"Create a ship-spares catalogue CSV (22 rows: part_id, part_name, category, unit_price_usd, lead_time_days, min_order_qty,
+supplier, stock_status) for 3 suppliers, plus supplier_terms.md (warranty, payment, returns per supplier) and
+procurement_procedure.md (approval thresholds, emergency purchases, quotations). Use concrete numbers. Do NOT include
+customs duty rates, tariffs or country-specific import rules."
+(The omission of customs duties is the groundability-guard test.)

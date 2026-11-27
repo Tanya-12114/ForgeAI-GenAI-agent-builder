@@ -1,0 +1,3 @@
+Rewrite this question as a short, ambiguous or typo-ridden version a hurried user might type. Keep the intent.
+QUESTION: {{question}}
+Return JSON: {"question": "..."}

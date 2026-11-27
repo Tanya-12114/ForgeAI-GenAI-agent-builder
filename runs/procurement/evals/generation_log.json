@@ -1,0 +1,19 @@
+{
+  "generator": "templates (offline)",
+  "prompts": [
+    "prompts/evalgen_answerable.txt",
+    "prompts/evalgen_multidoc.txt",
+    "prompts/evalgen_refusal.txt",
+    "prompts/evalgen_ambiguous.txt"
+  ],
+  "seed": 7,
+  "dropped": [],
+  "counts": {
+    "answerable": 9,
+    "edge": 6,
+    "multi_doc": 2,
+    "out_of_scope": 6,
+    "tool": 1
+  },
+  "total": 24
+}

@@ -1,0 +1,5 @@
+Synthesis prompt used (with Claude) to write demos/hr/docs/*:
+"Write three realistic, internally consistent HR policy documents for a shipping company's shore staff in Markdown:
+leave_policy.md, expense_policy.md, code_of_conduct.md. Use '#' title and '##' section headings. Every section must contain
+concrete, checkable numbers (days, USD limits, deadlines). Do NOT mention stock options, equity, payroll tax or pensions."
+(The deliberate omission of stock options is the groundability-guard test: the brief asks for it.)

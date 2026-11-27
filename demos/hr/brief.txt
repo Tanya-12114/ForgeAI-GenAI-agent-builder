@@ -1,0 +1,1 @@
+I need an assistant for shore staff that answers HR policy questions about annual leave, sick leave, parental leave, expense claims and the code of conduct. It should also tell them whether an expense claim is still within its submission deadline, and explain stock option vesting.

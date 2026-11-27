@@ -1,0 +1,24 @@
+[
+  {
+    "kind": "runtime",
+    "path": "runtime.multi_source",
+    "old": false,
+    "new": true,
+    "category": "prompt_defect",
+    "why": "multi-document answers cited/used only one source",
+    "addresses": [
+      "MUL-02"
+    ]
+  },
+  {
+    "kind": "prompt_rule",
+    "path": "prompt_sections.rules[multi_source]",
+    "old": null,
+    "new": "When a question concerns several documents, answer from EACH relevant document and cite all of them.",
+    "category": "prompt_defect",
+    "why": "multi-document answers used one source",
+    "addresses": [
+      "MUL-02"
+    ]
+  }
+]

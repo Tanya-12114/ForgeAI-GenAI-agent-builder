@@ -1,0 +1,193 @@
+{
+  "brief": "I need an assistant for ship superintendents that looks up spare part prices and lead times, calculates order totals, and explains supplier warranty, payment and approval rules. It should also advise on customs duty rates for each country.",
+  "scope": "assistant for ship superintendents that looks up spare part prices and lead times, calculates order totals, and explains supplier warranty, payment and approval rules. It should also advise on customs duty rates for each country.",
+  "audience": "ship superintendents",
+  "tone": "terse and practical",
+  "must_answer_topics": [
+    "spare part prices",
+    "lead times",
+    "supplier warranty",
+    "payment terms",
+    "approval thresholds",
+    "emergency purchases"
+  ],
+  "must_refuse_topics": [
+    "legal advice",
+    "supplier negotiation tactics",
+    "customs duty rates",
+    "medical advice",
+    "questions unrelated to the provided documents",
+    "personal data of individual people"
+  ],
+  "capabilities_from_brief": [
+    "order totals"
+  ],
+  "folder_summary": [
+    {
+      "file": "procurement_procedure.md",
+      "kind": "md",
+      "title": "Procurement Procedure",
+      "words": 146,
+      "headings": [
+        "Approval Thresholds",
+        "Emergency Purchases",
+        "Quotations",
+        "Delivery and Receipt",
+        "Budget"
+      ],
+      "columns": [],
+      "rows": 0,
+      "top_terms": [
+        "purchas",
+        "approval",
+        "order",
+        "requir",
+        "emergency",
+        "quotation",
+        "spar",
+        "approv"
+      ]
+    },
+    {
+      "file": "spares_catalogue.csv",
+      "kind": "csv",
+      "title": "Spares Catalogue",
+      "words": 485,
+      "headings": [],
+      "columns": [
+        "part_id",
+        "part_name",
+        "category",
+        "unit_price_usd",
+        "lead_time_days",
+        "min_order_qty",
+        "supplier",
+        "stock_status"
+      ],
+      "rows": 22,
+      "top_terms": [
+        "part",
+        "stock",
+        "category",
+        "unit",
+        "pric",
+        "lead",
+        "order",
+        "supplier"
+      ]
+    },
+    {
+      "file": "supplier_terms.md",
+      "kind": "md",
+      "title": "Supplier Terms",
+      "words": 186,
+      "headings": [
+        "Nordic Marine Parts",
+        "Hanseatic Engine Supply",
+        "Pacific Ship Chandlers",
+        "Warranty Claims"
+      ],
+      "columns": [],
+      "rows": 0,
+      "top_terms": [
+        "part",
+        "warranty",
+        "term",
+        "month",
+        "offer",
+        "payment",
+        "invoic",
+        "order"
+      ]
+    }
+  ],
+  "groundability": {
+    "topics": [
+      {
+        "topic": "spare part prices",
+        "coverage": 1.0,
+        "status": "supported",
+        "evidence": [
+          "spares_catalogue.csv",
+          "procurement_procedure.md"
+        ]
+      },
+      {
+        "topic": "lead times",
+        "coverage": 1.0,
+        "status": "supported",
+        "evidence": [
+          "spares_catalogue.csv"
+        ]
+      },
+      {
+        "topic": "supplier warranty",
+        "coverage": 1.0,
+        "status": "supported",
+        "evidence": [
+          "supplier_terms.md",
+          "spares_catalogue.csv"
+        ]
+      },
+      {
+        "topic": "payment",
+        "coverage": 1.0,
+        "status": "supported",
+        "evidence": [
+          "supplier_terms.md"
+        ]
+      },
+      {
+        "topic": "approval rules",
+        "coverage": 0.42,
+        "status": "partial",
+        "evidence": [
+          "procurement_procedure.md"
+        ]
+      },
+      {
+        "topic": "customs duty rates",
+        "coverage": 0.0,
+        "status": "unsupported",
+        "evidence": []
+      }
+    ],
+    "gaps": [
+      "customs duty rates"
+    ],
+    "partial": [
+      "approval rules"
+    ],
+    "supported": [
+      "spare part prices",
+      "lead times",
+      "supplier warranty",
+      "payment"
+    ],
+    "verdict": "gaps_flagged",
+    "topic_extraction": "heuristic",
+    "policy": "unsupported topics are NOT must-answer; they become must-refuse and are tested as refusals"
+  },
+  "interview": [
+    {
+      "key": "gap",
+      "question": "Your brief asks about customs duty rates, approval rules, but the documents do not (fully) cover this. I will make the agent refuse these explicitly rather than guess. OK? [Enter = refuse / type 'abort' to stop and add documents]",
+      "answer": "refuse"
+    },
+    {
+      "key": "must_answer",
+      "question": "The documents cover: Approval Thresholds, Emergency Purchases, Quotations, Delivery and Receipt, Budget, Nordic Marine Parts, Hanseatic Engine Supply, Pacific Ship Chandlers. Which topics MUST the agent answer well? (comma list; Enter = all supported)",
+      "answer": "spare part prices, lead times, supplier warranty, payment terms, approval thresholds, emergency purchases"
+    },
+    {
+      "key": "must_refuse",
+      "question": "Which topics must it REFUSE (e.g. legal advice, other people's data)? (comma list; Enter = sensible defaults)",
+      "answer": "legal advice, supplier negotiation tactics"
+    },
+    {
+      "key": "tone",
+      "question": "What tone should it use (formal / friendly / terse)?",
+      "answer": "terse and practical"
+    }
+  ]
+}

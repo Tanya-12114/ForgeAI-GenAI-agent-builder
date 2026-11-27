@@ -1,0 +1,3 @@
+Decide whether answering this question needs one tool. Available tools: {{tools}}
+QUESTION: {{question}}
+Return JSON: {"tool": null} or {"tool": "calculator", "args": {"expression": "12*45"}} / {"tool":"csv_lookup","args":{"query":"..."}} / {"tool":"current_date","args":{}} / {"tool":"open_meteo","args":{"city":"..."}}

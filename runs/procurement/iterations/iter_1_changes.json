@@ -1,0 +1,46 @@
+[
+  {
+    "kind": "runtime",
+    "path": "runtime.multi_source",
+    "old": false,
+    "new": true,
+    "category": "prompt_defect",
+    "why": "multi-document answers cited/used only one source",
+    "addresses": [
+      "MUL-01"
+    ]
+  },
+  {
+    "kind": "prompt_rule",
+    "path": "prompt_sections.rules[multi_source]",
+    "old": null,
+    "new": "When a question concerns several documents, answer from EACH relevant document and cite all of them.",
+    "category": "prompt_defect",
+    "why": "multi-document answers used one source",
+    "addresses": [
+      "MUL-01"
+    ]
+  },
+  {
+    "kind": "runtime",
+    "path": "runtime.max_sentences",
+    "old": 2,
+    "new": 3,
+    "category": "prompt_defect",
+    "why": "retrieved passage had the facts but the answer dropped them",
+    "addresses": [
+      "MUL-02"
+    ]
+  },
+  {
+    "kind": "prompt_rule",
+    "path": "prompt_sections.rules[complete_answer]",
+    "old": null,
+    "new": "Give a complete answer: include every figure, limit and condition from the context that is relevant to the question.",
+    "category": "prompt_defect",
+    "why": "answers omitted facts present in context",
+    "addresses": [
+      "MUL-02"
+    ]
+  }
+]

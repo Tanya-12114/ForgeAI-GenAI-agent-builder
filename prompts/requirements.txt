@@ -1,0 +1,7 @@
+Write a requirements summary for an assistant. Do not invent topics beyond those listed.
+BRIEF: {{brief}}
+AUDIENCE: {{audience}}
+TONE: {{tone}}
+TOPICS: {{topics}}
+DOCUMENTS: {{folder}}
+Return JSON: {"scope": "<1-2 sentence scope>", "tone": "<short tone description>"}

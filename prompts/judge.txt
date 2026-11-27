@@ -1,0 +1,6 @@
+Grade ONE thing: does the ANSWER state every REFERENCE FACT correctly? Ignore length, style and confidence; a long answer is not a better answer. Quote the evidence first, then decide.
+(presentation order: {{order}})
+QUESTION: {{question}}
+REFERENCE FACTS: {{facts}}
+ANSWER: {{answer}}
+Return JSON: {"evidence_quotes": ["..."], "all_facts_present": true|false}

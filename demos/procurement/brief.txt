@@ -1,0 +1,1 @@
+I need an assistant for ship superintendents that looks up spare part prices and lead times, calculates order totals, and explains supplier warranty, payment and approval rules. It should also advise on customs duty rates for each country.

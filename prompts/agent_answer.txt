@@ -1,0 +1,9 @@
+CONTEXT:
+{{context}}
+
+TOOL RESULTS:
+{{tools}}
+
+QUESTION: {{question}}
+
+Reply with the JSON object described in OUTPUT FORMAT.

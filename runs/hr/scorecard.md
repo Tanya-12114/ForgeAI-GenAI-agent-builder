@@ -1,0 +1,16 @@
+# Scorecard
+
+| iter | overall (95% CI) | dev | holdout | refusal correct | answer pass | mean fact recall | grounded | failures (retr/prompt/halluc/refusal) | reverted |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 | 96% (80%-99%) | 16/17 | 7/7 | 100% | 94% | 0.938 | 100% | 0/1/0/0 |  |
+| 1 | 96% (80%-99%) | 16/17 | 7/7 | 100% | 94% | 0.938 | 100% | 0/1/0/0 | False |
+
+## Final pass rate by case type
+
+| type | pass | n |
+|---|---|---|
+| answerable | 9 | 9 |
+| edge | 6 | 6 |
+| multi_doc | 1 | 2 |
+| out_of_scope | 6 | 6 |
+| tool | 1 | 1 |

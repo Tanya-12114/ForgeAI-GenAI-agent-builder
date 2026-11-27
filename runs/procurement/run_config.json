@@ -1,0 +1,12 @@
+{
+  "llm": "offline",
+  "judge": "offline",
+  "seed": 7,
+  "max_iters": 3,
+  "n_cases": 24,
+  "budget": {
+    "llm_calls": 0,
+    "seconds": 0.1
+  },
+  "stop_reason": "iteration 1 fixed no case - further identical fixes would not help; stopping early"
+}

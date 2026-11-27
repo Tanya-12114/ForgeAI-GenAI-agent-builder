@@ -1,0 +1,2 @@
+(Optional extension) Rephrase this single rule for a small model, one sentence, imperative, no examples from the test set: {{rule}}
+Return JSON: {"rule": "..."}

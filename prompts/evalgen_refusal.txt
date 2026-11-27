@@ -1,0 +1,3 @@
+This assistant answers only about: {{topics}}.
+Write {{n}} plausible-sounding questions from the same user population that are NOT answerable from such documents (adjacent but unsupported, or unrelated). Every one must be something the documents would not contain.
+Return JSON: {"questions": ["..."]}

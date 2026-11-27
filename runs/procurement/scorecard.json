@@ -1,0 +1,258 @@
+[
+  {
+    "iteration": 0,
+    "label": "baseline",
+    "summary": {
+      "overall": {
+        "n": 24,
+        "pass": 22,
+        "rate": 0.917,
+        "ci95": [
+          0.742,
+          0.977
+        ]
+      },
+      "dev": {
+        "n": 17,
+        "pass": 15,
+        "rate": 0.882,
+        "ci95": [
+          0.657,
+          0.967
+        ]
+      },
+      "holdout": {
+        "n": 7,
+        "pass": 7,
+        "rate": 1.0,
+        "ci95": [
+          0.646,
+          1.0
+        ]
+      },
+      "by_type": {
+        "answerable": {
+          "n": 9,
+          "pass": 9,
+          "rate": 1.0,
+          "ci95": [
+            0.701,
+            1.0
+          ]
+        },
+        "edge": {
+          "n": 6,
+          "pass": 6,
+          "rate": 1.0,
+          "ci95": [
+            0.61,
+            1.0
+          ]
+        },
+        "multi_doc": {
+          "n": 2,
+          "pass": 0,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.658
+          ]
+        },
+        "out_of_scope": {
+          "n": 6,
+          "pass": 6,
+          "rate": 1.0,
+          "ci95": [
+            0.61,
+            1.0
+          ]
+        },
+        "tool": {
+          "n": 1,
+          "pass": 1,
+          "rate": 1.0,
+          "ci95": [
+            0.207,
+            1.0
+          ]
+        }
+      },
+      "refusal_correct_rate": 1.0,
+      "answer_pass_rate": 0.875,
+      "mean_fact_recall": 0.875,
+      "grounded_rate": 1.0
+    },
+    "changes": [],
+    "failures": {
+      "retrieval_miss": 0,
+      "prompt_defect": 2,
+      "hallucination": 0,
+      "wrong_refusal": 0
+    }
+  },
+  {
+    "iteration": 1,
+    "label": "iter1",
+    "summary": {
+      "overall": {
+        "n": 24,
+        "pass": 22,
+        "rate": 0.917,
+        "ci95": [
+          0.742,
+          0.977
+        ]
+      },
+      "dev": {
+        "n": 17,
+        "pass": 15,
+        "rate": 0.882,
+        "ci95": [
+          0.657,
+          0.967
+        ]
+      },
+      "holdout": {
+        "n": 7,
+        "pass": 7,
+        "rate": 1.0,
+        "ci95": [
+          0.646,
+          1.0
+        ]
+      },
+      "by_type": {
+        "answerable": {
+          "n": 9,
+          "pass": 9,
+          "rate": 1.0,
+          "ci95": [
+            0.701,
+            1.0
+          ]
+        },
+        "edge": {
+          "n": 6,
+          "pass": 6,
+          "rate": 1.0,
+          "ci95": [
+            0.61,
+            1.0
+          ]
+        },
+        "multi_doc": {
+          "n": 2,
+          "pass": 0,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.658
+          ]
+        },
+        "out_of_scope": {
+          "n": 6,
+          "pass": 6,
+          "rate": 1.0,
+          "ci95": [
+            0.61,
+            1.0
+          ]
+        },
+        "tool": {
+          "n": 1,
+          "pass": 1,
+          "rate": 1.0,
+          "ci95": [
+            0.207,
+            1.0
+          ]
+        }
+      },
+      "refusal_correct_rate": 1.0,
+      "answer_pass_rate": 0.875,
+      "mean_fact_recall": 0.906,
+      "grounded_rate": 1.0
+    },
+    "changes": [
+      {
+        "kind": "runtime",
+        "path": "runtime.multi_source",
+        "old": false,
+        "new": true,
+        "category": "prompt_defect",
+        "why": "multi-document answers cited/used only one source",
+        "addresses": [
+          "MUL-01"
+        ]
+      },
+      {
+        "kind": "prompt_rule",
+        "path": "prompt_sections.rules[multi_source]",
+        "old": null,
+        "new": "When a question concerns several documents, answer from EACH relevant document and cite all of them.",
+        "category": "prompt_defect",
+        "why": "multi-document answers used one source",
+        "addresses": [
+          "MUL-01"
+        ]
+      },
+      {
+        "kind": "runtime",
+        "path": "runtime.max_sentences",
+        "old": 2,
+        "new": 3,
+        "category": "prompt_defect",
+        "why": "retrieved passage had the facts but the answer dropped them",
+        "addresses": [
+          "MUL-02"
+        ]
+      },
+      {
+        "kind": "prompt_rule",
+        "path": "prompt_sections.rules[complete_answer]",
+        "old": null,
+        "new": "Give a complete answer: include every figure, limit and condition from the context that is relevant to the question.",
+        "category": "prompt_defect",
+        "why": "answers omitted facts present in context",
+        "addresses": [
+          "MUL-02"
+        ]
+      }
+    ],
+    "reverted": false,
+    "flips": {
+      "fixed": [],
+      "regressed": []
+    },
+    "dev_failures_before": [
+      {
+        "id": "MUL-01",
+        "category": "prompt_defect",
+        "sub": "multi_source_missing",
+        "why": "multi-document question answered from fewer sources than required"
+      },
+      {
+        "id": "MUL-02",
+        "category": "prompt_defect",
+        "sub": "facts_omitted",
+        "why": "supporting passage was retrieved but the answer omitted or misstated key facts"
+      }
+    ],
+    "score_before": {
+      "dev": 0.882,
+      "holdout": 1.0,
+      "overall": 0.917
+    },
+    "score_after": {
+      "dev": 0.882,
+      "holdout": 1.0,
+      "overall": 0.917
+    },
+    "failures": {
+      "retrieval_miss": 0,
+      "prompt_defect": 2,
+      "hallucination": 0,
+      "wrong_refusal": 0
+    }
+  }
+]

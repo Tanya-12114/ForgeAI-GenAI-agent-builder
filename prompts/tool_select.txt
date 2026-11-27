@@ -1,0 +1,5 @@
+Choose ONLY the tools this brief actually needs. Choosing an unneeded tool is a defect. Choose none if none is needed.
+BRIEF: {{brief}}
+CSV document present: {{has_csv}}
+TOOLS: {{tools}}
+Return JSON: {"tools": ["tool_name"], "reasons": {"tool_name": "why"}}

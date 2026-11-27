@@ -1,0 +1,23 @@
+part_id,part_name,category,unit_price_usd,lead_time_days,min_order_qty,supplier,stock_status
+P-1001,Fuel Injector Nozzle,Main Engine,420.00,21,2,Nordic Marine Parts,In stock
+P-1002,Cylinder Liner Seal Kit,Main Engine,185.50,14,1,Nordic Marine Parts,In stock
+P-1003,Turbocharger Bearing Set,Main Engine,1250.00,35,1,Hanseatic Engine Supply,Low stock
+P-1004,Piston Ring Set,Main Engine,310.75,28,2,Hanseatic Engine Supply,In stock
+P-1005,Lube Oil Filter Element,Auxiliary Engine,42.30,7,10,Nordic Marine Parts,In stock
+P-1006,Fuel Pump Plunger,Auxiliary Engine,265.00,21,1,Hanseatic Engine Supply,In stock
+P-1007,Starting Air Valve,Auxiliary Engine,540.00,30,1,Pacific Ship Chandlers,Backorder
+P-1008,Centrifugal Pump Impeller,Pumps,198.40,18,1,Pacific Ship Chandlers,In stock
+P-1009,Mechanical Shaft Seal,Pumps,76.90,10,4,Nordic Marine Parts,In stock
+P-1010,Bilge Pump Motor,Pumps,820.00,32,1,Pacific Ship Chandlers,Low stock
+P-1011,Heat Exchanger Gasket Set,Heat Exchangers,64.20,9,5,Nordic Marine Parts,In stock
+P-1012,Plate Cooler Plate,Heat Exchangers,155.00,25,2,Hanseatic Engine Supply,In stock
+P-1013,Boiler Burner Nozzle,Boilers,230.60,20,2,Hanseatic Engine Supply,In stock
+P-1014,Boiler Water Level Sensor,Boilers,375.00,16,1,Pacific Ship Chandlers,In stock
+P-1015,Steering Gear Hydraulic Hose,Deck and Steering,92.50,12,4,Nordic Marine Parts,In stock
+P-1016,Rudder Carrier Bearing,Deck and Steering,1480.00,45,1,Hanseatic Engine Supply,Backorder
+P-1017,Mooring Winch Brake Lining,Deck and Steering,288.00,24,2,Pacific Ship Chandlers,In stock
+P-1018,Emergency Fire Pump Seal,Safety,119.90,11,2,Nordic Marine Parts,In stock
+P-1019,Lifeboat Release Hook Pin,Safety,67.40,15,4,Pacific Ship Chandlers,In stock
+P-1020,Oily Water Separator Filter,Environmental,134.25,13,2,Nordic Marine Parts,Low stock
+P-1021,Sewage Plant Blower,Environmental,690.00,38,1,Hanseatic Engine Supply,In stock
+P-1022,Purifier Disc Stack,Auxiliary Engine,2100.00,40,1,Hanseatic Engine Supply,In stock

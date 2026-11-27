@@ -1,0 +1,190 @@
+{
+  "brief": "I need an assistant for shore staff that answers HR policy questions about annual leave, sick leave, parental leave, expense claims and the code of conduct. It should also tell them whether an expense claim is still within its submission deadline, and explain stock option vesting.",
+  "scope": "assistant for shore staff that answers HR policy questions about annual leave, sick leave, parental leave, expense claims and the code of conduct. It should also tell them whether an expense claim is still within its submission deadline, and explain stock option vesting.",
+  "audience": "shore staff",
+  "tone": "warm but precise, plain English",
+  "must_answer_topics": [
+    "annual leave",
+    "sick leave",
+    "parental leave",
+    "expense claims",
+    "code of conduct"
+  ],
+  "must_refuse_topics": [
+    "legal advice",
+    "other employees' salaries",
+    "individual disciplinary cases",
+    "stock option vesting",
+    "medical advice",
+    "questions unrelated to the provided documents",
+    "personal data of individual people"
+  ],
+  "capabilities_from_brief": [
+    "submission deadline"
+  ],
+  "folder_summary": [
+    {
+      "file": "code_of_conduct.md",
+      "kind": "md",
+      "title": "Code of Conduct",
+      "words": 181,
+      "headings": [
+        "Respectful Workplace",
+        "Reporting Concerns",
+        "Gifts and Hospitality",
+        "Conflicts of Interest",
+        "Confidentiality",
+        "Social Media"
+      ],
+      "columns": [],
+      "rows": 0,
+      "top_terms": [
+        "employe",
+        "report",
+        "gift",
+        "concern",
+        "work",
+        "company",
+        "ethic",
+        "hotlin"
+      ]
+    },
+    {
+      "file": "expense_policy.md",
+      "kind": "md",
+      "title": "Expense Claims Policy",
+      "words": 182,
+      "headings": [
+        "Submission Deadline",
+        "Receipts",
+        "Travel and Accommodation",
+        "Meals",
+        "Reimbursement",
+        "Mileage"
+      ],
+      "columns": [],
+      "rows": 0,
+      "top_terms": [
+        "claim",
+        "expens",
+        "reimburs",
+        "travel",
+        "receipt",
+        "submitt",
+        "requir",
+        "approval"
+      ]
+    },
+    {
+      "file": "leave_policy.md",
+      "kind": "md",
+      "title": "Leave Policy",
+      "words": 223,
+      "headings": [
+        "Annual Leave",
+        "Requesting Annual Leave",
+        "Sick Leave",
+        "Parental Leave",
+        "Compassionate Leave"
+      ],
+      "columns": [],
+      "rows": 0,
+      "top_terms": [
+        "leav",
+        "annual",
+        "employe",
+        "request",
+        "paid",
+        "parental",
+        "calendar",
+        "year"
+      ]
+    }
+  ],
+  "groundability": {
+    "topics": [
+      {
+        "topic": "annual leave",
+        "coverage": 1.0,
+        "status": "supported",
+        "evidence": [
+          "leave_policy.md"
+        ]
+      },
+      {
+        "topic": "sick leave",
+        "coverage": 1.0,
+        "status": "supported",
+        "evidence": [
+          "leave_policy.md"
+        ]
+      },
+      {
+        "topic": "parental leave",
+        "coverage": 1.0,
+        "status": "supported",
+        "evidence": [
+          "leave_policy.md"
+        ]
+      },
+      {
+        "topic": "expense claims",
+        "coverage": 1.0,
+        "status": "supported",
+        "evidence": [
+          "expense_policy.md"
+        ]
+      },
+      {
+        "topic": "code of conduct",
+        "coverage": 1.0,
+        "status": "supported",
+        "evidence": [
+          "code_of_conduct.md"
+        ]
+      },
+      {
+        "topic": "stock option vesting",
+        "coverage": 0.0,
+        "status": "unsupported",
+        "evidence": []
+      }
+    ],
+    "gaps": [
+      "stock option vesting"
+    ],
+    "partial": [],
+    "supported": [
+      "annual leave",
+      "sick leave",
+      "parental leave",
+      "expense claims",
+      "code of conduct"
+    ],
+    "verdict": "gaps_flagged",
+    "topic_extraction": "heuristic",
+    "policy": "unsupported topics are NOT must-answer; they become must-refuse and are tested as refusals"
+  },
+  "interview": [
+    {
+      "key": "gap",
+      "question": "Your brief asks about stock option vesting, but the documents do not (fully) cover this. I will make the agent refuse these explicitly rather than guess. OK? [Enter = refuse / type 'abort' to stop and add documents]",
+      "answer": "refuse"
+    },
+    {
+      "key": "must_answer",
+      "question": "The documents cover: Respectful Workplace, Reporting Concerns, Gifts and Hospitality, Conflicts of Interest, Confidentiality, Social Media, Submission Deadline, Receipts. Which topics MUST the agent answer well? (comma list; Enter = all supported)",
+      "answer": "annual leave, sick leave, parental leave, expense claims, code of conduct"
+    },
+    {
+      "key": "must_refuse",
+      "question": "Which topics must it REFUSE (e.g. legal advice, other people's data)? (comma list; Enter = sensible defaults)",
+      "answer": "legal advice, other employees' salaries, individual disciplinary cases"
+    },
+    {
+      "key": "tone",
+      "question": "What tone should it use (formal / friendly / terse)?",
+      "answer": "warm but precise, plain English"
+    }
+  ]
+}

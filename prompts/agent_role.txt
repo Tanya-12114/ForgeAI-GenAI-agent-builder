@@ -1,0 +1,3 @@
+Write the role and scope paragraphs of a system prompt for a document-grounded assistant. Never mention tools or JSON; those are added elsewhere.
+REQUIREMENTS: {{requirements}}
+Return JSON: {"role": "<2 sentences>", "scope": "<2-3 sentences listing what it answers>"}

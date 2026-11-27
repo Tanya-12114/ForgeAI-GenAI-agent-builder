@@ -1,0 +1,4 @@
+Write ONE question that needs BOTH passages to answer. key_facts: one verbatim fact from each passage.
+PASSAGE A: {{a}}
+PASSAGE B: {{b}}
+Return JSON: {"question": "...", "key_facts": ["...", "..."]}

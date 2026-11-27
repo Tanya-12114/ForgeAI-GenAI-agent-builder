@@ -1,0 +1,4 @@
+Write ONE realistic question an employee would ask, answerable ONLY from this passage. Do not copy the passage wording and do not put the answer in the question. key_facts must be short strings copied VERBATIM from the passage (numbers, limits, names).
+SOURCE: {{source}}
+PASSAGE: {{passage}}
+Return JSON: {"question": "...", "key_facts": ["..."]}

@@ -1,0 +1,3 @@
+List the distinct subject topics this brief asks the assistant to handle. Exclude the audience and generic words like "assistant" or "questions". Use short noun phrases (1-4 words).
+BRIEF: {{brief}}
+Return JSON: {"topics": ["...", "..."]}
