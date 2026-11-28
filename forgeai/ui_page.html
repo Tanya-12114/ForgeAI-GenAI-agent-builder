@@ -112,6 +112,28 @@ section.on,.turn{animation:fade .3s ease-out}
 .note{display:flex;gap:12px;align-items:flex-start;padding:14px 18px;border-radius:14px;background:var(--acc-s);border:1px solid color-mix(in srgb,var(--acc) 25%,transparent);margin:0 0 18px;font-size:14px}.note .ic{color:var(--acc);margin-top:3px}
 .toast{position:fixed;right:28px;bottom:28px;background:#14163a;color:#fff;padding:13px 20px;border-radius:14px;box-shadow:0 20px 50px -10px rgba(20,20,80,.5);font-weight:500;z-index:99;animation:fade .25s;border-left:4px solid #a855f7}
 .bar i{background-size:200% 100%;animation:sh 2s linear infinite}@keyframes sh{to{background-position:-200% 0}}
+
+.vd{display:flex;gap:20px;padding:26px 28px;border-radius:20px;color:#fff;margin:20px 0;box-shadow:0 18px 40px -14px rgba(20,20,60,.35)}
+.vd.ok{background:linear-gradient(135deg,#047857,#10b981 65%,#14b8a6)}.vd.mid{background:linear-gradient(135deg,#d97706,#f59e0b)}.vd.bad{background:linear-gradient(135deg,#dc2626,#f43f5e)}
+.vi{width:58px;height:58px;border-radius:17px;background:rgba(255,255,255,.2);display:grid;place-items:center;flex:none}.vi .ic{width:28px;height:28px}
+.md .vd h2{margin:0 0 4px;font-size:28px;color:#fff}.vd p{margin:0 0 16px;opacity:.95;font-size:16px;color:#fff}
+.vs{display:flex;gap:28px;flex-wrap:wrap}.vs span{font-size:13.5px;opacity:.95}.vs b{display:block;font-size:22px}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:16px}.sc{border:1px solid var(--bd);border-radius:16px;padding:20px 22px;background:var(--panel)}
+.md .sc h3{margin:0 0 6px;font-size:17px}.md .sec{font-size:19px;font-weight:800;margin:32px 0 10px;display:flex;align-items:center;gap:10px}
+.sm{font-size:13.5px;color:var(--mut);margin:8px 0 0}.tags{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 4px}
+.tg1,.tg2{padding:5px 12px;border-radius:99px;font-size:13px;font-weight:600}.tg1{background:var(--ok-s);color:var(--ok)}.tg2{background:var(--warn-s);color:var(--warn)}
+.gap{margin-top:12px;padding:13px 16px;border-radius:12px;background:var(--warn-s);color:var(--fg);font-size:14px;border:1px solid color-mix(in srgb,var(--warn) 35%,transparent)}.gap b{color:var(--warn)}.gap.ok1{background:var(--ok-s);border-color:transparent}
+.tr{display:grid;grid-template-columns:1.3fr 1.1fr 70px;gap:18px;align-items:center;padding:13px 0;border-bottom:1px solid var(--bd)}.tr small{display:block;color:var(--mut);font-size:12.5px}
+.tr .t{height:10px;background:var(--bd);border-radius:5px;overflow:hidden}.tr .t i{display:block;height:100%;background:var(--grad);border-radius:5px}.tr .v{text-align:right;font-weight:700;font-size:14px}
+.jr{border-left:2px solid var(--bd);margin-left:7px;padding-left:22px}.jn{position:relative;padding:6px 0 14px}.jn small{display:block;color:var(--mut);font-size:12.5px}
+.jd{position:absolute;left:-30px;top:11px;width:14px;height:14px;border-radius:50%;background:var(--grad);border:3px solid var(--panel)}
+.cnt{background:var(--warn-s);color:var(--warn);border-radius:99px;font-size:13px;padding:2px 11px}
+.pb{border:1px solid var(--bd);border-left:4px solid var(--warn);border-radius:14px;padding:18px 20px;margin:0 0 14px;background:var(--panel)}
+.pt{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}.pt small{color:var(--mut)}.pq{font-weight:600;font-size:16px;margin:4px 0 12px}
+.pg{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pg>div{background:var(--bg);border-radius:12px;padding:12px 14px;font-size:14px}.pg small{display:block;color:var(--mut);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:3px}
+.fx{display:flex;gap:10px;align-items:flex-start;margin:12px 0 0;padding:11px 14px;border-radius:12px;background:var(--acc-s);font-size:14px}.fx .ic{color:var(--acc);margin-top:3px}
+.nx{padding-left:22px}.nx li{margin:8px 0;font-size:15px}.nx li::marker{color:var(--acc);font-weight:800}
+@media(max-width:860px){.sg,.pg{grid-template-columns:1fr}.tr{grid-template-columns:1fr}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
@@ -175,9 +197,9 @@ section.on,.turn{animation:fade .3s ease-out}
 <script>
 const $=id=>document.getElementById(id),J=async(u,o)=>(await fetch(u,o)).json();
 const STEPS=["Intake and groundability check","Agent generation","Eval set generation","Judge calibration","Critic-optimizer loop","Quality report"];
-const FILES=[["report.md","Report"],["requirements.md","Requirements"],["iteration_log.md","Iteration log"],["scorecard.md","Scorecard"]];
+const FILES=[["summary","Summary"],["report.md","Technical report"],["requirements.md","Requirements"],["iteration_log.md","Iteration log"],["scorecard.md","Scorecard"]];
 const HEAD={chat:["Agent chat","Ask questions. Answers come only from the agent's documents, with citations."],build:["Build agent","Describe an assistant and supply documents. ForgeAI plans, builds, tests and improves it."],report:["Quality reports","Scores, changes and remaining failures for every run."]};
-let curFile="report.md",lastOut="",busy=false,SAMPLES={};
+let curFile="summary",lastOut="",busy=false,SAMPLES={};
 const ic=n=>`<svg class="ic"><use href="#${n}"/></svg>`;
 document.querySelectorAll(".nav").forEach(b=>b.onclick=()=>show(b.dataset.t));
 function show(t){document.querySelectorAll(".nav").forEach(x=>x.classList.toggle("on",x.dataset.t===t));document.querySelectorAll("section").forEach(x=>x.classList.toggle("on",x.id===t));
@@ -246,10 +268,20 @@ async function build(){const b=$("brief").value.trim(),d=$("docs").value.trim();
   if(!s.running){clearInterval(iv);$("bb").disabled=false;$("bstat").textContent=ok?"Build complete":"Stopped. See log.";$("done").style.display=ok?"block":"none";toast(ok?"Agent built successfully":"Build stopped. See the log.")}},900)}
 async function openChat(){curAgent="";await init();curAgent=(agentItems.find(i=>i.l===lastOut)||{}).v||curAgent;show("chat")}
 async function openReport(){curRun=lastOut;await init();show("report")}
+
+function sumHTML(s){if(s.error)return `<p style="padding:20px">${esc(s.error)}</p>`;
+ const pc=x=>x==null?"-":Math.round(x*100)+"%",c=s.scores,d=s.does,r=s.refuses,L={good:"ok",ok:"mid",bad:"bad"}[s.verdict.level];
+ return `<div class="vd ${L}"><div class="vi">${ic(s.verdict.level==="good"?"shield":"spark")}</div><div><h2>${esc(s.verdict.title)}</h2><p>${esc(s.verdict.text)}</p><div class="vs"><span><b>${c.passed} of ${c.n}</b>tests passed</span><span><b>${c.holdout_pass} of ${c.holdout_n}</b>unseen tests passed</span><span><b>${pc(c.ci[0])} to ${pc(c.ci[1])}</b>likely true success rate</span></div></div></div>
+ <div class="sg"><div class="sc"><h3>What it does</h3><p class="sm" style="margin-top:0">Helps <b>${esc(d.audience)}</b> in a ${esc(d.tone)} tone, and answers about:</p><div class="tags">${d.topics.map(t=>`<span class="tg1">${esc(t)}</span>`).join("")}</div><p class="sm">Tools: ${d.tools.length?d.tools.map(t=>esc(t.plain)).join("; "):"none, it only reads your documents"}</p><p class="sm">Reads: ${d.docs.map(esc).join(", ")}</p></div>
+ <div class="sc"><h3>What it will refuse</h3><div class="tags">${r.topics.map(t=>`<span class="tg2">${esc(t)}</span>`).join("")}</div>${r.gaps.map(g=>`<div class="gap"><b>${esc(g)}</b><br>Your brief asked for this, but your documents do not cover it, so the agent politely declines instead of guessing.</div>`).join("")}</div></div>
+ <h3 class="sec">How it did on the tests</h3>${s.tests.map(t=>`<div class="tr"><div><b>${esc(t.label)}</b><small>${esc(t.desc)}</small></div><div class="t"><i style="width:${t.n?t.pass/t.n*100:0}%"></i></div><span class="v">${t.pass} of ${t.n}</span></div>`).join("")}
+ <h3 class="sec">Improvement rounds</h3><div class="jr">${s.journey.map(j=>`<div class="jn"><span class="jd"></span><b>${esc(j.label)}: ${pc(j.rate)}</b>${j.changes.length?`<small>${j.changes.map(esc).join(" · ")}</small>`:""}</div>`).join("")}</div>
+ <h3 class="sec">What went wrong ${s.problems.length?`<span class="cnt">${s.problems.length}</span>`:""}</h3>${s.problems.length?s.problems.map(p=>`<div class="pb"><div class="pt"><span class="b d">${esc(p.title)}</span><small>${esc(p.kind)} · ${esc(p.id)}</small></div><p class="pq">${esc(p.question)}</p><div class="pg"><div><small>Should have said</small>${esc(p.expected)}</div><div><small>Actually said</small>${esc(p.got)}</div></div><p class="sm"><b>Why:</b> ${esc(p.explain)}</p><p class="fx">${ic("spark")}<span><b>Suggested fix:</b> ${esc(p.fix)}</span></p></div>`).join(""):`<div class="gap ok1">Nothing failed. Because the tests are auto-generated, that does not prove it is perfect.</div>`}
+ <h3 class="sec">What to do next</h3><ol class="nx">${s.next.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`}
 async function loadReport(){const run=curRun;if(!run){$("rep").innerHTML="<p style='padding:20px'>No runs yet.</p>";return}
  $("tabs").innerHTML=FILES.map(f=>`<button class="${f[0]===curFile?"on":""}" onclick="curFile='${f[0]}';loadReport()">${f[1]}</button>`).join("");
- const q=f=>J(`/api/file?run=${encodeURIComponent(run)}&file=${f}`);const [sc,tx]=await Promise.all([q("scorecard.json"),q(curFile)]);
- $("rep").innerHTML=md(tx.text);let h=[];try{h=JSON.parse(sc.text)}catch(e){}if(!h.length)return;
+ const q=f=>J(`/api/file?run=${encodeURIComponent(run)}&file=${f}`);const [sc,tx]=await Promise.all([q("scorecard.json"),curFile==="summary"?J("/api/summary?run="+encodeURIComponent(run)):q(curFile)]);
+ $("rep").innerHTML=curFile==="summary"?sumHTML(tx):md(tx.text);let h=[];try{h=JSON.parse(sc.text)}catch(e){}if(!h.length)return;
  const f=h[h.length-1].summary,b=h[0].summary,p=x=>x==null?"-":Math.round(x*100)+"%",d=Math.round((f.overall.rate-b.overall.rate)*100);
  $("kpis").innerHTML=[["Final pass rate",p(f.overall.rate),d>0?`<span class="up">+${d} pts</span> vs baseline`:"no change vs baseline","chart"],["Holdout score",f.holdout.pass+" / "+f.holdout.n,"never used for fixes","shield"],["Refusal accuracy",p(f.refusal_correct_rate),"out-of-scope handled","file"],["Test cases",f.overall.n,"auto-generated, verified","build"]].map(k=>`<div class="card kpi"><span class="ci">${ic(k[3])}</span><small>${k[0]}</small><b>${k[1]}</b><small>${k[2]}</small></div>`).join("");
  const nch=h.slice(1).reduce((a,x)=>a+(x.changes||[]).length,0);$("note").innerHTML=`${ic("spark")}<div><b>How to read this.</b> ${h.length-1} improvement iteration(s) applied ${nch} logged change(s). The 95% confidence interval for the overall rate is ${p(f.overall.ci95[0])} to ${p(f.overall.ci95[1])}, so treat small differences with caution. The holdout score is the most honest estimate.</div>`;

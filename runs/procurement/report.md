@@ -47,4 +47,4 @@
 - Fixes were tuned on dev cases only; holdout guards against overfitting but with so few cases it is a weak guard.
 
 ## Run budget
-- {'llm_calls': 0, 'seconds': 0.1}
+- {'llm_calls': 0, 'seconds': 0.2}

@@ -81,6 +81,14 @@ class H(BaseHTTPRequestHandler):
             return self._send(_list())
         if u.path == "/api/status":
             return self._send({"log": JOBS["log"], "running": JOBS["running"]})
+        if u.path == "/api/summary":
+            from .report import build_summary
+            run = q["run"][0]
+            try:
+                assert re.fullmatch(r"[\w\-]+", run)
+                return self._send(build_summary(ROOT / "runs" / run))
+            except Exception as e:
+                return self._send({"error": str(e)})
         if u.path == "/api/file":
             run, f = q["run"][0], q["file"][0]
             if not re.fullmatch(r"[\w\-]+", run) or f not in ("report.md", "requirements.md", "scorecard.md", "iteration_log.md", "scorecard.json"):

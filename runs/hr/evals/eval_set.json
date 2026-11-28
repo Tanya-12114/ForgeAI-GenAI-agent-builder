@@ -437,7 +437,7 @@
     "expected": {
       "mode": "answer",
       "key_facts": [
-        "2026-11-27"
+        "2026-11-28"
       ],
       "sources": [
         "tool:current_date"

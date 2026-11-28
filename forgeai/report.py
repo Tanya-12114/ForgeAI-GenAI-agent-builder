@@ -88,3 +88,105 @@ def final_report_md(req, defn, cases, gen_log, history, stop, final_rows, judge,
           "- Fixes were tuned on dev cases only; holdout guards against overfitting but with so few cases it is a weak guard.", "",
           f"## Run budget", f"- {budget.summary()}"]
     return "\n".join(x for x in L if x is not None) + "\n"
+
+
+# ====================== plain-English summary ======================
+from pathlib import Path
+
+PLAIN_CAT = {
+    "retrieval_miss": ("Could not find the right passage", "The agent did not locate the paragraph that holds the answer.",
+                       "Use clearer headings in the documents, or run with a local AI model for smarter search."),
+    "prompt_defect": ("Incomplete or badly sourced answer", "It found the right material but the answer left out details or did not cite every document.",
+                      "Run with a local AI model so answers are written from several passages, then re-test."),
+    "hallucination": ("Said something the documents do not support", "It answered a question it should have declined, or added claims that are not in the documents.",
+                      "Tighten the refusal rules and add the topic to the must-refuse list."),
+    "wrong_refusal": ("Declined a question it should have answered", "The answer exists in the documents but the agent said it could not help.",
+                      "Relax the strictness setting or reword the document so the answer is easier to find."),
+}
+TYPE_PLAIN = {"answerable": ("Direct questions", "The answer sits in one document"),
+              "multi_doc": ("Two-document questions", "Needs facts from two documents together"),
+              "out_of_scope": ("Questions it must decline", "Not in your documents, so the right answer is a polite no"),
+              "edge": ("Tricky questions", "Typos, false claims, vague wording and prompt-injection attempts"),
+              "tool": ("Tool questions", "Needs the calculator or date tool")}
+TOOL_PLAIN = {"calculator": "Do arithmetic (totals, percentages)", "current_date": "Check today's date (for deadlines)",
+              "csv_lookup": "Look up exact rows in your spreadsheet", "open_meteo": "Fetch live weather"}
+
+
+def build_summary(run_dir):
+    import json
+    run = Path(run_dir)
+    J = lambda *p: json.loads(run.joinpath(*p).read_text())
+    req, hist, cases = J("requirements.json"), J("scorecard.json"), {c["id"]: c for c in J("evals", "eval_set.json")}
+    agent = J("agent", "agent.json")
+    cfg = J("run_config.json") if (run / "run_config.json").exists() else {}
+    good = [h for h in hist if not h.get("reverted")][-1]
+    rows = J("iterations", f"iter_{good['iteration']}_results.json")
+    s0, sN = hist[0]["summary"], good["summary"]
+    rate, hold = sN["overall"]["rate"] or 0, sN["holdout"]["rate"]
+    if rate >= 0.9 and (hold is None or hold >= 0.8):
+        v = {"level": "good", "title": "Ready for a pilot", "text": "The agent handled almost every automatic test. Try it with a few real users before wider rollout."}
+    elif rate >= 0.7:
+        v = {"level": "ok", "title": "Usable, with supervision", "text": "It works for most questions but has clear weak spots. Review the problems below before relying on it."}
+    else:
+        v = {"level": "bad", "title": "Not ready yet", "text": "Too many tests failed. Fix the problems below first."}
+    g = req["groundability"]
+    problems = []
+    for r in rows:
+        if r["pass"]:
+            continue
+        c = cases[r["id"]]; d = r.get("diagnosis") or ["prompt_defect", "", ""]
+        title, expl, fix = PLAIN_CAT[d[0]]
+        refused = r.get("refusal_ok") is False or (r.get("gate") or "").startswith(("low_cov", "inject", "blocked"))
+        problems.append({"id": r["id"], "kind": TYPE_PLAIN[c["type"]][0], "question": c["question"],
+                         "expected": ", ".join(c["expected"]["key_facts"]) or "A polite refusal",
+                         "got": "It declined to answer." if (refused and c["expected"]["mode"] != "refuse") else (r["answer"][:240] or "(no answer)"),
+                         "title": title, "explain": d[2] or expl, "fix": fix})
+    journey = []
+    for h in hist:
+        ch = [f"{c['path'].split('.')[-1].replace('_', ' ')}: {c['old']} to {c['new']}" if c["kind"] != "prompt_rule" else "added a prompt rule: " + c["path"].split("[")[-1].rstrip("]")
+              for c in h.get("changes", [])]
+        journey.append({"label": "Before any improvement" if h["iteration"] == 0 else f"Improvement round {h['iteration']}" + (" (undone)" if h.get("reverted") else ""),
+                        "rate": h["summary"]["overall"]["rate"], "changes": ch})
+    nxt = []
+    for gp in g["gaps"]:
+        nxt.append(f"Your brief asked about '{gp}', but your documents do not cover it. Add a document that does, or keep the agent declining (current behaviour).")
+    if problems:
+        nxt.append(f"Look at the {len(problems)} failed question(s) below. Each one shows exactly what went wrong and how to fix it.")
+    if cfg.get("llm", "offline") == "offline":
+        nxt.append("This run used no AI model, so the tests are easier than real life. Re-run with a local model (Ollama) for a realistic score.")
+    nxt.append("Ask 5 to 10 real questions from your staff in the Chat tab before rolling it out.")
+    return {
+        "name": agent["name"].replace("-", " ").title(), "brief": req["brief"], "verdict": v,
+        "scores": {"before": s0["overall"]["rate"], "after": rate, "n": sN["overall"]["n"], "passed": sN["overall"]["pass"],
+                   "holdout_pass": sN["holdout"]["pass"], "holdout_n": sN["holdout"]["n"], "ci": sN["overall"]["ci95"]},
+        "does": {"audience": req["audience"], "scope": req["scope"], "tone": req["tone"], "topics": req["must_answer_topics"],
+                 "tools": [{"name": t["name"], "plain": TOOL_PLAIN.get(t["name"], t["name"])} for t in agent["tools"]], "docs": agent["knowledge"]["files"]},
+        "refuses": {"topics": [t for t in req["must_refuse_topics"] if t not in g["gaps"]], "gaps": g["gaps"], "partial": g["partial"]},
+        "tests": [{"label": TYPE_PLAIN[k][0], "desc": TYPE_PLAIN[k][1], "pass": v_["pass"], "n": v_["n"]} for k, v_ in sN["by_type"].items()],
+        "journey": journey, "problems": problems, "next": nxt, "model": cfg.get("llm", "offline"),
+    }
+
+
+def summary_md(s):
+    pc = lambda x: "n/a" if x is None else f"{round(x*100)}%"
+    sc, d, rf = s["scores"], s["does"], s["refuses"]
+    L = [f"# {s['name']}: plain-English summary", "", f"## Verdict: {s['verdict']['title']}", s["verdict"]["text"], "",
+         f"- Passed **{sc['passed']} of {sc['n']}** automatic tests ({pc(sc['after'])}); it was {pc(sc['before'])} before improvement.",
+         f"- On {sc['holdout_n']} test(s) that were never used to tune it, it passed **{sc['holdout_pass']}**.",
+         f"- The true success rate is probably between {pc(sc['ci'][0])} and {pc(sc['ci'][1])} (the test set is small).", "",
+         "## What this agent does", f"- Helps: {d['audience']}", f"- Tone: {d['tone']}", "- Answers about: " + ", ".join(d["topics"]),
+         "- Tools: " + ("; ".join(t["plain"] for t in d["tools"]) or "none (it only reads your documents)"), "- Documents it reads: " + ", ".join(d["docs"]), "",
+         "## What it will refuse"] + [f"- {t}" for t in rf["topics"]]
+    for gp in rf["gaps"]:
+        L.append(f"- **{gp}**: your brief asked for this, but your documents do not cover it, so the agent politely declines")
+    L += ["", "## How it did on the tests", "", "| Type of question | What it checks | Passed |", "|---|---|---|"]
+    L += [f"| {t['label']} | {t['desc']} | {t['pass']} of {t['n']} |" for t in s["tests"]]
+    L += ["", "## Improvement rounds"] + [f"- {j['label']}: {pc(j['rate'])}" + (" (" + "; ".join(j["changes"]) + ")" if j["changes"] else "") for j in s["journey"]]
+    L += ["", "## What went wrong"]
+    if not s["problems"]:
+        L.append("- Nothing failed. Because the tests are auto-generated, this does not prove it is perfect.")
+    for p in s["problems"]:
+        L += [f"### {p['id']}: {p['title']}", f"- **Question:** {p['question']}", f"- **Should have said:** {p['expected']}", f"- **Actually said:** {p['got']}",
+              f"- **Why:** {p['explain']}", f"- **Suggested fix:** {p['fix']}", ""]
+    L += ["## What to do next"] + [f"{i+1}. {n}" for i, n in enumerate(s["next"])]
+    return "\n".join(L) + "\n"

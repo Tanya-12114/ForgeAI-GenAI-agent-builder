@@ -8,7 +8,7 @@ from .generator import generate_agent, save_definition
 from .evalgen import generate_evals
 from .judge import Judge
 from .optimizer import optimize
-from .report import scorecard_md, iteration_log_md, final_report_md
+from .report import scorecard_md, iteration_log_md, final_report_md, build_summary, summary_md
 
 
 def build(brief, docs_dir, out_dir, llm_spec="auto", judge_spec=None, answers=None, interactive=False,
@@ -67,6 +67,7 @@ def build(brief, docs_dir, out_dir, llm_spec="auto", judge_spec=None, answers=No
     (out / "report.md").write_text(final_report_md(req, final, cases, gen_log, history, stop, rows, judge, llm, judge_llm, budget))
     (out / "run_config.json").write_text(json.dumps({"llm": llm.name, "judge": judge_llm.name, "seed": seed, "max_iters": max_iters,
                                                      "n_cases": n_cases, "budget": budget.summary(), "stop_reason": stop}, indent=2))
+    (out / "summary.md").write_text(summary_md(build_summary(out)))
     s = history[-1]["summary"]
     say(f"DONE overall {s['overall']['pass']}/{s['overall']['n']}  holdout {s['holdout']['pass']}/{s['holdout']['n']}  -> {out}")
     return out

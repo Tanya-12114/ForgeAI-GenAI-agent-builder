@@ -319,6 +319,11 @@
     ],
     "tools_called": [
       "csv_lookup"
+    ],
+    "diagnosis": [
+      "prompt_defect",
+      "multi_source_missing",
+      "multi-document question answered from fewer sources than required"
     ]
   },
   {
@@ -352,6 +357,11 @@
     ],
     "tools_called": [
       "csv_lookup"
+    ],
+    "diagnosis": [
+      "prompt_defect",
+      "facts_omitted",
+      "supporting passage was retrieved but the answer omitted or misstated key facts"
     ]
   },
   {

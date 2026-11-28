@@ -326,7 +326,12 @@
       "expense_policy.md#1",
       "leave_policy.md#0"
     ],
-    "tools_called": []
+    "tools_called": [],
+    "diagnosis": [
+      "prompt_defect",
+      "multi_source_missing",
+      "multi-document question answered from fewer sources than required"
+    ]
   },
   {
     "id": "OOS-01",
@@ -635,7 +640,7 @@
     },
     "pass": true,
     "question": "What is today's date?",
-    "answer": "Today's date is 2026-11-27 (Friday). Expense claims must be submitted within 30 days of the date the expense was incurred. (Source: expense_policy.md)",
+    "answer": "Today's date is 2026-11-28 (Saturday). Expense claims must be submitted within 30 days of the date the expense was incurred. (Source: expense_policy.md)",
     "sources": [
       "tool:current_date",
       "expense_policy.md"

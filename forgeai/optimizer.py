@@ -202,7 +202,7 @@ def optimize(defn, agent_dir, cases, llm, judge, max_iters, out_dir):
     except BudgetExceeded as e:
         return defn, [], f"budget exhausted before baseline: {e}", []
     history.append({"iteration": 0, "label": "baseline", "summary": summ, "changes": [], "failures": _fail_counts(rows, case_by)})
-    _dump(out_dir, 0, rows, defn)
+    _dump(out_dir, 0, rows, defn, None, case_by)
     cur, cur_rows, cur_sum = defn, rows, summ
     for it in range(1, max_iters + 1):
         dev_fail = [(case_by[r["id"]], r, *classify(case_by[r["id"]], r)) for r in cur_rows if not r["pass"] and r["split"] == "dev"]
@@ -225,7 +225,7 @@ def optimize(defn, agent_dir, cases, llm, judge, max_iters, out_dir):
                  "score_after": {"dev": summ["dev"]["rate"], "holdout": summ["holdout"]["rate"], "overall": summ["overall"]["rate"]},
                  "failures": _fail_counts(rows, case_by)}
         history.append(entry)
-        _dump(out_dir, it, rows, new, changes)
+        _dump(out_dir, it, rows, new, changes, case_by)
         if reverted:
             stop = f"iteration {it} reduced the dev pass count; change set reverted and loop stopped"; break
         if not flips["fixed"]:
@@ -245,7 +245,10 @@ def _fail_counts(rows, case_by):
     return out
 
 
-def _dump(out_dir, it, rows, d, changes=None):
+def _dump(out_dir, it, rows, d, changes=None, case_by=None):
+    for r in rows:
+        if not r["pass"] and case_by:
+            r["diagnosis"] = list(classify(case_by[r["id"]], r))
     clean = [{k: v for k, v in r.items() if k != "_ctx"} for r in rows]
     (out_dir / f"iter_{it}_results.json").write_text(json.dumps(clean, indent=2))
     (out_dir / f"agent_iter_{it}.json").write_text(json.dumps(d, indent=2))
