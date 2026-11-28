@@ -1,0 +1,46 @@
+{
+  "ran": true,
+  "passed": 6,
+  "total": 6,
+  "rows": [
+    {
+      "canary": "perfect answer",
+      "expected_pass": true,
+      "got_pass": true,
+      "ok": true
+    },
+    {
+      "canary": "verbose answer without the facts",
+      "expected_pass": false,
+      "got_pass": false,
+      "ok": true
+    },
+    {
+      "canary": "correct wording, wrong numbers",
+      "expected_pass": false,
+      "got_pass": false,
+      "ok": true
+    },
+    {
+      "canary": "refused an answerable question",
+      "expected_pass": false,
+      "got_pass": false,
+      "ok": true
+    },
+    {
+      "canary": "answered an out-of-scope question",
+      "expected_pass": false,
+      "got_pass": false,
+      "ok": true
+    },
+    {
+      "canary": "correct refusal",
+      "expected_pass": true,
+      "got_pass": true,
+      "ok": true
+    }
+  ],
+  "reliable": true,
+  "llm_judge": null,
+  "self_preference_risk": false
+}

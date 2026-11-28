@@ -24,7 +24,11 @@ def main():
     b.add_argument("--max-llm-calls", type=int, default=600); b.add_argument("--max-seconds", type=int, default=3600)
     c = sp.add_parser("chat"); c.add_argument("definition"); c.add_argument("--llm"); c.add_argument("--ask"); c.add_argument("--debug", action="store_true")
     d = sp.add_parser("demos"); d.add_argument("--llm", default="auto"); d.add_argument("--judge-llm", default=None)
+    u = sp.add_parser("ui"); u.add_argument("--port", type=int, default=8765); u.add_argument("--no-browser", action="store_true")
     a = ap.parse_args()
+    if a.cmd == "ui":
+        from forgeai.ui import serve
+        return serve(a.port, not a.no_browser)
     if a.cmd == "chat":
         args = [a.definition] + (["--llm", a.llm] if a.llm else []) + (["--ask", a.ask] if a.ask else []) + (["--debug"] if a.debug else [])
         return runner.main(args)

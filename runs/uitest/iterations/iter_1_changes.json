@@ -1,0 +1,27 @@
+[
+  {
+    "kind": "retrieval_param",
+    "path": "retrieval.min_coverage",
+    "old": 0.5,
+    "new": 0.2,
+    "category": "wrong_refusal/hallucination",
+    "why": "simulation on dev cases: 8->10 predicted passes",
+    "addresses": [
+      "EDG-01",
+      "EDG-02"
+    ],
+    "predicted_regressions": []
+  },
+  {
+    "kind": "prompt_rule",
+    "path": "prompt_sections.rules[answer_if_supported]",
+    "old": null,
+    "new": "If the CONTEXT contains the answer, you MUST answer it; refuse only when the context truly lacks it.",
+    "category": "wrong_refusal",
+    "why": "model refused though passage was retrieved",
+    "addresses": [
+      "EDG-01",
+      "EDG-02"
+    ]
+  }
+]

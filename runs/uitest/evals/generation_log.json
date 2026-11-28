@@ -1,0 +1,18 @@
+{
+  "generator": "templates (offline)",
+  "prompts": [
+    "prompts/evalgen_answerable.txt",
+    "prompts/evalgen_multidoc.txt",
+    "prompts/evalgen_refusal.txt",
+    "prompts/evalgen_ambiguous.txt"
+  ],
+  "seed": 7,
+  "dropped": [],
+  "counts": {
+    "answerable": 4,
+    "edge": 6,
+    "out_of_scope": 6
+  },
+  "total": 16,
+  "warning": "only 16 cases could be generated and verified (<20): documents too small/uniform"
+}

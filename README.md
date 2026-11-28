@@ -32,6 +32,13 @@ Real models: install Ollama, `ollama pull qwen2.5:3b`, then `--llm ollama:qwen2.
 else falls back to offline). Use a *different* model for `--judge-llm` to limit self-preference. Env: `FORGE_MODEL`, `OLLAMA_HOST`.
 Budget flags: `--max-iters 3 --max-llm-calls 600 --max-seconds 3600`.
 
+## Web UI (no extra install)
+```bash
+python forge.py ui          # opens http://127.0.0.1:8765  (Linux/Mac: python3)
+```
+Tabs: **Chat** (pick any agent under `runs/`), **Build agent** (brief + docs folder path + model + optional interview answers; live log),
+**Reports** (report / requirements / scorecard / iteration log). Local only (127.0.0.1).
+
 ## IMPORTANT - how the committed demo artifacts were produced
 They were produced in **offline deterministic mode**, because no local LLM was available in the build sandbox. In that mode every stage uses a
 heuristic path (template question generation, extractive answering, deterministic judge). The architecture, prompts (`prompts/*.txt`),

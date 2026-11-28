@@ -1,0 +1,89 @@
+{
+  "brief": "I need an assistant for port duty officers about berthing rules and mooring fees.",
+  "scope": "assistant for port duty officers about berthing rules and mooring fees.",
+  "audience": "port duty officers",
+  "tone": "clear, professional and concise",
+  "must_answer_topics": [
+    "berthing rules",
+    "mooring fees",
+    "bunkering"
+  ],
+  "must_refuse_topics": [
+    "legal advice",
+    "medical advice",
+    "questions unrelated to the provided documents",
+    "personal data of individual people"
+  ],
+  "capabilities_from_brief": [],
+  "folder_summary": [
+    {
+      "file": "port_ops.pdf",
+      "kind": "pdf",
+      "title": "Port Ops",
+      "words": 55,
+      "headings": [
+        "Berthing Rules",
+        "Mooring Fees",
+        "Bunkering"
+      ],
+      "columns": [],
+      "rows": 0,
+      "top_terms": [
+        "vessel",
+        "moor",
+        "bunker",
+        "berth",
+        "hour",
+        "notic",
+        "arrival",
+        "terminal"
+      ]
+    }
+  ],
+  "groundability": {
+    "topics": [
+      {
+        "topic": "berthing rules",
+        "coverage": 1.0,
+        "status": "supported",
+        "evidence": [
+          "port_ops.pdf"
+        ]
+      },
+      {
+        "topic": "mooring fees",
+        "coverage": 1.0,
+        "status": "supported",
+        "evidence": [
+          "port_ops.pdf"
+        ]
+      }
+    ],
+    "gaps": [],
+    "partial": [],
+    "supported": [
+      "berthing rules",
+      "mooring fees"
+    ],
+    "verdict": "ok",
+    "topic_extraction": "heuristic",
+    "policy": "unsupported topics are NOT must-answer; they become must-refuse and are tested as refusals"
+  },
+  "interview": [
+    {
+      "key": "must_answer",
+      "question": "The documents cover: Berthing Rules, Mooring Fees, Bunkering. Which topics MUST the agent answer well? (comma list; Enter = all supported)",
+      "answer": ""
+    },
+    {
+      "key": "must_refuse",
+      "question": "Which topics must it REFUSE (e.g. legal advice, other people's data)? (comma list; Enter = sensible defaults)",
+      "answer": ""
+    },
+    {
+      "key": "tone",
+      "question": "What tone should it use (formal / friendly / terse)?",
+      "answer": ""
+    }
+  ]
+}

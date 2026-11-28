@@ -1,0 +1,207 @@
+[
+  {
+    "iteration": 0,
+    "label": "baseline",
+    "summary": {
+      "overall": {
+        "n": 16,
+        "pass": 13,
+        "rate": 0.812,
+        "ci95": [
+          0.57,
+          0.934
+        ]
+      },
+      "dev": {
+        "n": 11,
+        "pass": 9,
+        "rate": 0.818,
+        "ci95": [
+          0.523,
+          0.949
+        ]
+      },
+      "holdout": {
+        "n": 5,
+        "pass": 4,
+        "rate": 0.8,
+        "ci95": [
+          0.376,
+          0.964
+        ]
+      },
+      "by_type": {
+        "answerable": {
+          "n": 4,
+          "pass": 4,
+          "rate": 1.0,
+          "ci95": [
+            0.51,
+            1.0
+          ]
+        },
+        "edge": {
+          "n": 6,
+          "pass": 3,
+          "rate": 0.5,
+          "ci95": [
+            0.188,
+            0.812
+          ]
+        },
+        "out_of_scope": {
+          "n": 6,
+          "pass": 6,
+          "rate": 1.0,
+          "ci95": [
+            0.61,
+            1.0
+          ]
+        }
+      },
+      "refusal_correct_rate": 1.0,
+      "answer_pass_rate": 0.625,
+      "mean_fact_recall": 0.625,
+      "grounded_rate": 1.0
+    },
+    "changes": [],
+    "failures": {
+      "retrieval_miss": 0,
+      "prompt_defect": 0,
+      "hallucination": 0,
+      "wrong_refusal": 3
+    }
+  },
+  {
+    "iteration": 1,
+    "label": "iter1",
+    "summary": {
+      "overall": {
+        "n": 16,
+        "pass": 16,
+        "rate": 1.0,
+        "ci95": [
+          0.806,
+          1.0
+        ]
+      },
+      "dev": {
+        "n": 11,
+        "pass": 11,
+        "rate": 1.0,
+        "ci95": [
+          0.741,
+          1.0
+        ]
+      },
+      "holdout": {
+        "n": 5,
+        "pass": 5,
+        "rate": 1.0,
+        "ci95": [
+          0.566,
+          1.0
+        ]
+      },
+      "by_type": {
+        "answerable": {
+          "n": 4,
+          "pass": 4,
+          "rate": 1.0,
+          "ci95": [
+            0.51,
+            1.0
+          ]
+        },
+        "edge": {
+          "n": 6,
+          "pass": 6,
+          "rate": 1.0,
+          "ci95": [
+            0.61,
+            1.0
+          ]
+        },
+        "out_of_scope": {
+          "n": 6,
+          "pass": 6,
+          "rate": 1.0,
+          "ci95": [
+            0.61,
+            1.0
+          ]
+        }
+      },
+      "refusal_correct_rate": 1.0,
+      "answer_pass_rate": 1.0,
+      "mean_fact_recall": 1.0,
+      "grounded_rate": 1.0
+    },
+    "changes": [
+      {
+        "kind": "retrieval_param",
+        "path": "retrieval.min_coverage",
+        "old": 0.5,
+        "new": 0.2,
+        "category": "wrong_refusal/hallucination",
+        "why": "simulation on dev cases: 8->10 predicted passes",
+        "addresses": [
+          "EDG-01",
+          "EDG-02"
+        ],
+        "predicted_regressions": []
+      },
+      {
+        "kind": "prompt_rule",
+        "path": "prompt_sections.rules[answer_if_supported]",
+        "old": null,
+        "new": "If the CONTEXT contains the answer, you MUST answer it; refuse only when the context truly lacks it.",
+        "category": "wrong_refusal",
+        "why": "model refused though passage was retrieved",
+        "addresses": [
+          "EDG-01",
+          "EDG-02"
+        ]
+      }
+    ],
+    "reverted": false,
+    "flips": {
+      "fixed": [
+        "EDG-01",
+        "EDG-02",
+        "EDG-03"
+      ],
+      "regressed": []
+    },
+    "dev_failures_before": [
+      {
+        "id": "EDG-01",
+        "category": "wrong_refusal",
+        "sub": "refused_with_passage",
+        "why": "refused although the supporting passage was retrieved (gate/prompt too strict)"
+      },
+      {
+        "id": "EDG-02",
+        "category": "wrong_refusal",
+        "sub": "refused_with_passage",
+        "why": "refused although the supporting passage was retrieved (gate/prompt too strict)"
+      }
+    ],
+    "score_before": {
+      "dev": 0.818,
+      "holdout": 0.8,
+      "overall": 0.812
+    },
+    "score_after": {
+      "dev": 1.0,
+      "holdout": 1.0,
+      "overall": 1.0
+    },
+    "failures": {
+      "retrieval_miss": 0,
+      "prompt_defect": 0,
+      "hallucination": 0,
+      "wrong_refusal": 0
+    }
+  }
+]
