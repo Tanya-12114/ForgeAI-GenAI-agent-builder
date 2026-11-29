@@ -1,5 +1,6 @@
 import json, os, sys, unittest
 from pathlib import Path
+import os; os.environ.setdefault("FORGE_GROQ_RPM", "6000")   # tests must not wait on the free-tier pacing
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from forgeai.tools import calculator, csv_lookup
 from forgeai.judge import fact_present, grounded_check, Judge

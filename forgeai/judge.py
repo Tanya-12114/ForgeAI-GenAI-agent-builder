@@ -78,8 +78,9 @@ class Judge:
             res.update(refusal_ok=not refused, correct=round(recall, 2), grounded=grounded, citation_ok=cite_ok)
         res["grounding_detail"] = gd
         # ---- optional LLM judge (guarded) ----
-        if self.llm and mode != "refuse" and not refused:
-            v = self._llm_verdict(case, ans)
+        can_upgrade = (not p) and recall >= 0.5 and grounded and not refused
+        if self.llm and mode != "refuse" and not refused and (p or can_upgrade):     # otherwise the verdict cannot change
+            v = self._llm_verdict(case, ans, confirm=bool(p))
             res["llm_verdict"] = v
             if v == "fail" and p and len(ans) < 4 * (len(" ".join(facts)) + 200):
                 p = False; res["flags"].append("LLM judge downgraded (both passes agreed)")
@@ -88,13 +89,17 @@ class Judge:
         res["pass"] = bool(p)
         return res
 
-    def _llm_verdict(self, case, ans):
+    def _llm_verdict(self, case, ans, confirm=True):
+        """Two order-swapped passes must agree to change a verdict. Early exit saves a call when the first pass already
+        settles it: a deterministic PASS confirmed by pass 1 cannot be downgraded; an upgrade needs pass 1 to say yes."""
         votes = []
         for order in ("ref_first", "ans_first"):                      # position-bias control
             facts = case["expected"]["key_facts"] if order == "ref_first" else list(reversed(case["expected"]["key_facts"]))
             obj = self.llm.json("You are a strict grader. Output JSON only.",
                                 render("judge", question=case["question"], facts="; ".join(facts), answer=ans, order=order))
             votes.append(bool(obj.get("all_facts_present")) if isinstance(obj, dict) and "all_facts_present" in obj else None)
+            if len(votes) == 1 and ((confirm and votes[0] is True) or (not confirm and votes[0] is not True)):
+                return "pass" if votes[0] is True else "uncertain"
         return "pass" if votes == [True, True] else "fail" if votes == [False, False] else "uncertain"
 
     # ---------- calibration canaries ----------

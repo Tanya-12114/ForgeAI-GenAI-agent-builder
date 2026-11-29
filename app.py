@@ -39,7 +39,8 @@ for _k in ("GROQ_API_KEY", "GROQ_API_BASE", "FORGE_GROQ_MODEL", "OLLAMA_HOST"):
 forge_ui.ROOT = ROOT
 forge_ui.RUNS_DIR = RUNS
 forge_ui.SANDBOX_DOCS = True            # hosted: builds may only read folders inside the project, never arbitrary server paths
-forge_ui.LIMITS = {"max_calls": MAX_CALLS, "max_seconds": MAX_SECONDS}
+forge_ui.LIMITS = {"max_calls": MAX_CALLS, "max_seconds": MAX_SECONDS,
+                   "max_iters": int(os.environ.get("FORGE_MAX_ITERS", "2")), "n_cases": int(os.environ.get("FORGE_N_CASES", "20"))}
 
 st.set_page_config(page_title="ForgeAI", page_icon="🛠️", layout="wide", initial_sidebar_state="collapsed")
 

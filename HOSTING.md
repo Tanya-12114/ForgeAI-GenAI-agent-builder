@@ -8,6 +8,8 @@ The UI is `app.py` (Streamlit). Streamlit is **only** the UI/hosting layer; the 
   **Groq (open model)** (or leave **Auto-detect**) in the Model dropdown. Optional: `FORGE_GROQ_MODEL` to change the default model.
   Or host Ollama somewhere reachable and set `OLLAMA_HOST`.
 - Disk is ephemeral and the app sleeps when idle: copy `runs/<name>/` off the server before it sleeps (the committed demo runs ship with the repo).
+- Speed knobs (hosted defaults keep builds short): `FORGE_MAX_ITERS` (improvement rounds, default 2), `FORGE_N_CASES` (test questions, default 20),
+  `FORGE_GROQ_RPM` (requests per minute to pace to, default 30 = Groq free tier; raise it on a paid plan).
 - Per-build budget is capped by `FORGE_MAX_SECONDS` (default 900) and `FORGE_MAX_LLM_CALLS` (default 400). Groq's free tier is rate-limited; the client waits and retries on 429.
 
 ## Hugging Face Spaces

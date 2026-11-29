@@ -14,9 +14,11 @@ CATS = ["retrieval_miss", "prompt_defect", "hallucination", "wrong_refusal"]
 
 
 # ---------------- evaluation ----------------
-def run_evals(agent, judge, cases):
+def run_evals(agent, judge, cases, label=""):
     rows = []
-    for c in cases:
+    for i, c in enumerate(cases, 1):
+        if i == 1 or i % 6 == 0 or i == len(cases):
+            print(f"[ForgeAI]   {label or 'eval'}: case {i}/{len(cases)}", flush=True)
         try:
             out, trace = agent.ask(c["question"])
         except BudgetExceeded:
@@ -194,7 +196,7 @@ def optimize(defn, agent_dir, cases, llm, judge, max_iters, out_dir):
 
     def evaluate(d, label):
         a = Agent(d, agent_dir, llm)
-        rows = run_evals(a, judge, cases)
+        rows = run_evals(a, judge, cases, label)
         return rows, summarize(rows, cases)
 
     try:

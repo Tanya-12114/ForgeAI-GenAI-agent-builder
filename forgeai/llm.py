@@ -1,6 +1,6 @@
 """LLM backends. Every stage works with a small open model - local (Ollama) or hosted (Groq, open-weights models such as
 Llama 3.1 8B) - and degrades to a deterministic heuristic path ("offline") when no model is reachable."""
-import json, os, re, time, urllib.request, urllib.error
+import json, os, re, threading, time, urllib.request, urllib.error
 from pathlib import Path
 
 PROMPT_DIR = Path(__file__).resolve().parent.parent / "prompts"
@@ -78,8 +78,19 @@ class LLM:
 
     def __init__(self, budget=None):
         self.budget = budget or Budget()
+        self._cache = {}
 
     def chat(self, system, user, json_mode=False, temperature=0.0):
+        """Deterministic calls (temperature 0) are cached: identical prompts across improvement rounds cost nothing."""
+        key = (system, user, json_mode)
+        if temperature == 0 and key in self._cache:
+            return self._cache[key]
+        out = self._chat(system, user, json_mode, temperature)
+        if temperature == 0:
+            self._cache[key] = out
+        return out
+
+    def _chat(self, system, user, json_mode=False, temperature=0.0):
         raise NotImplementedError
 
     def check(self):
@@ -104,7 +115,7 @@ class OfflineLLM(LLM):
     offline = True
     name = "offline"
 
-    def chat(self, *a, **k):
+    def _chat(self, *a, **k):
         raise LLMError("offline mode: no model available")
 
 
@@ -117,7 +128,7 @@ class OllamaLLM(LLM):
             self.host = "http://" + self.host
         self.name = f"ollama:{model}"
 
-    def chat(self, system, user, json_mode=False, temperature=0.0):
+    def _chat(self, system, user, json_mode=False, temperature=0.0):
         self.budget.tick()
         body = {"model": self.model, "stream": False,
                 "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
@@ -168,15 +179,27 @@ class GroqLLM(LLM):
         print(f"[ForgeAI] Groq model '{self.model}' is not available for this key -> using '{pick}'")
         self.model, self.name = pick, f"groq:{pick}"
 
+    _pace_lock, _last = threading.Lock(), [0.0]
+
+    def _pace(self):
+        """Stay under the free-tier requests-per-minute cap (FORGE_GROQ_RPM, default 30) instead of bouncing off 429s."""
+        gap = 60.0 / max(1.0, float(os.environ.get("FORGE_GROQ_RPM", "30")))
+        with GroqLLM._pace_lock:
+            wait = GroqLLM._last[0] + gap - time.time()
+            if wait > 0:
+                time.sleep(wait)
+            GroqLLM._last[0] = time.time()
+
     def _post(self, body):
+        self._pace()
         req = urllib.request.Request(self.base + "/chat/completions", data=json.dumps(body).encode(), headers={
             "Content-Type": "application/json", "Authorization": "Bearer " + self.key, "User-Agent": "forgeai/1.0"})
         with urllib.request.urlopen(req, timeout=120) as r:
             return json.loads(r.read())["choices"][0]["message"]["content"] or ""
 
-    def chat(self, system, user, json_mode=False, temperature=0.0):
+    def _chat(self, system, user, json_mode=False, temperature=0.0):
         self.budget.tick()
-        body = {"model": self.model, "temperature": temperature, "seed": 7, "max_tokens": 1500,
+        body = {"model": self.model, "temperature": temperature, "seed": 7, "max_tokens": 600,
                 "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
         if json_mode:
             body["response_format"] = {"type": "json_object"}
