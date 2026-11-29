@@ -6,7 +6,7 @@ from .llm import get_llm
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Chat with a ForgeAI-produced agent")
-    ap.add_argument("definition"); ap.add_argument("--llm", default=None, help="override model: offline | ollama:<model>")
+    ap.add_argument("definition"); ap.add_argument("--llm", default=None, help="override model: offline | ollama:<model> | groq[:model]")
     ap.add_argument("--ask", help="one-shot question"); ap.add_argument("--debug", action="store_true")
     a = ap.parse_args(argv)
     d = json.load(open(a.definition))

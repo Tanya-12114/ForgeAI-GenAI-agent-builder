@@ -20,7 +20,7 @@ def build(brief, docs_dir, out_dir, llm_spec="auto", judge_spec=None, answers=No
     say = lambda m: print(f"[ForgeAI] {m}")
     if llm.offline:
         say("NO LLM REACHABLE -> running in OFFLINE deterministic mode (heuristic stages, extractive agent). "
-            "Use --llm ollama:<model> for real runs.")
+            "Use --llm groq or --llm ollama:<model> for real runs.")
     docs = load_folder(docs_dir)
     if not docs:
         raise SystemExit("no supported documents found (.md .txt .csv .pdf)")

@@ -1,5 +1,5 @@
-"""LLM backends. Every stage works with a small local open model (Ollama) and degrades to a
-deterministic heuristic path ("offline") when no model is reachable."""
+"""LLM backends. Every stage works with a small open model - local (Ollama) or hosted (Groq, open-weights models such as
+Llama 3.1 8B) - and degrades to a deterministic heuristic path ("offline") when no model is reachable."""
 import json, os, re, time, urllib.request, urllib.error
 from pathlib import Path
 
@@ -128,6 +128,64 @@ class OllamaLLM(LLM):
             raise LLMError(str(e))
 
 
+class GroqLLM(LLM):
+    """Open-weights models served by Groq's OpenAI-compatible API (free tier available). Standard library only.
+    Key: GROQ_API_KEY.  Endpoint override (any OpenAI-compatible server): GROQ_API_BASE."""
+    DEFAULT_MODEL = "llama-3.1-8b-instant"
+
+    def __init__(self, model=None, budget=None, api_key=None, base=None):
+        super().__init__(budget)
+        self.model = model or os.environ.get("FORGE_GROQ_MODEL", self.DEFAULT_MODEL)
+        self.key = api_key or os.environ.get("GROQ_API_KEY", "")
+        self.base = (base or os.environ.get("GROQ_API_BASE") or "https://api.groq.com/openai/v1").rstrip("/")
+        self.name = f"groq:{self.model}"
+        if not self.key:
+            raise LLMError("GROQ_API_KEY is not set")
+
+    def _post(self, body):
+        req = urllib.request.Request(self.base + "/chat/completions", data=json.dumps(body).encode(), headers={
+            "Content-Type": "application/json", "Authorization": "Bearer " + self.key, "User-Agent": "forgeai/1.0"})
+        with urllib.request.urlopen(req, timeout=120) as r:
+            return json.loads(r.read())["choices"][0]["message"]["content"] or ""
+
+    def chat(self, system, user, json_mode=False, temperature=0.0):
+        self.budget.tick()
+        body = {"model": self.model, "temperature": temperature, "seed": 7, "max_tokens": 1500,
+                "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
+        if json_mode:
+            body["response_format"] = {"type": "json_object"}
+        last = "unknown error"
+        for attempt in range(5):
+            try:
+                return self._post(body)
+            except urllib.error.HTTPError as e:
+                detail = ""
+                try:
+                    detail = e.read().decode("utf-8", "replace")[:300]
+                except Exception:
+                    pass
+                last = f"HTTP {e.code} {detail}"
+                if e.code == 400 and "response_format" in body:      # JSON mode refused (e.g. prompt lacks the word 'json')
+                    body.pop("response_format")
+                    continue
+                if e.code in (429, 500, 502, 503, 504):              # rate limit / transient: honour Retry-After, back off
+                    try:
+                        wait = float(e.headers.get("retry-after") or 0)
+                    except ValueError:
+                        wait = 0
+                    time.sleep(min(max(wait, 2 ** attempt), 30))
+                    continue
+                raise LLMError(last)
+            except (urllib.error.URLError, TimeoutError, KeyError, IndexError, json.JSONDecodeError, OSError) as e:
+                last = str(e)
+                time.sleep(min(2 ** attempt, 10))
+        raise LLMError(last)
+
+
+def groq_available():
+    return bool(os.environ.get("GROQ_API_KEY"))
+
+
 def ollama_available(host=None, model=None):
     host = (host or os.environ.get("OLLAMA_HOST") or "http://localhost:11434").rstrip("/")
     if not host.startswith("http"):
@@ -142,10 +200,14 @@ def ollama_available(host=None, model=None):
 
 
 def get_llm(spec="auto", budget=None):
-    """spec: 'offline' | 'ollama[:model]' | 'auto' (ollama if reachable, else offline)."""
+    """spec: 'offline' | 'ollama[:model]' | 'groq[:model]' | 'auto' (ollama if reachable, else groq if GROQ_API_KEY is set, else offline)."""
     default_model = os.environ.get("FORGE_MODEL", "qwen2.5:3b")
     if spec in (None, "auto"):
-        return OllamaLLM(default_model, budget=budget) if ollama_available(model=default_model) else OfflineLLM(budget)
+        if ollama_available(model=default_model):
+            return OllamaLLM(default_model, budget=budget)
+        return GroqLLM(budget=budget) if groq_available() else OfflineLLM(budget)
+    if spec.startswith("groq"):
+        return GroqLLM(spec.split(":", 1)[1] if ":" in spec else None, budget=budget)
     if spec == "offline":
         return OfflineLLM(budget)
     if spec.startswith("ollama"):

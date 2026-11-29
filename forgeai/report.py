@@ -82,7 +82,7 @@ def final_report_md(req, defn, cases, gen_log, history, stop, final_rows, judge,
     L += ["", "## Limitations (read before trusting the numbers)",
           "- The eval set is generated from the same documents by the same factory: it tests what the documents say, not what users will really ask. Real users paraphrase more.",
           f"- N={sN['overall']['n']} is small; the confidence interval above is wide. A few cases moving changes the headline.",
-          "- Offline mode answers extractively and its generated questions are lexically close to the source sentences, so scores are optimistic. Re-run with an LLM (`--llm ollama:<model>`) for realistic paraphrase." if llm.offline else
+          "- Offline mode answers extractively and its generated questions are lexically close to the source sentences, so scores are optimistic. Re-run with an LLM (`--llm groq` or `--llm ollama:<model>`) for realistic paraphrase." if llm.offline else
           f"- Agent/eval/judge models: {llm.name} / {judge_llm.name if judge_llm else '-'}. Small models vary run to run; re-run for variance.",
           "- Weather tool (if attached) is not evaluated: its output is non-deterministic.",
           "- Fixes were tuned on dev cases only; holdout guards against overfitting but with so few cases it is a weak guard.", "",

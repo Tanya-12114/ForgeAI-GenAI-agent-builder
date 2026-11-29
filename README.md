@@ -43,7 +43,7 @@ diagnosis are deterministic code, so the pipeline doesn't just trust the model.
 | UI backend | Python (`webui/backend.py`) answers the page's requests |
 | Agent factory | Pure Python standard library, no third-party packages (`forgeai/`) |
 | Retrieval | BM25 keyword search written in the standard library (no embeddings) |
-| Models | Optional local [Ollama](https://ollama.com) (default `qwen2.5:3b`); without it everything runs in offline deterministic mode |
+| Models | Open models through [Groq](https://console.groq.com) (default Llama 3.1 8B, free tier) or a local [Ollama](https://ollama.com) model; with neither, everything runs in offline deterministic mode |
 | PDF reading | `pypdf` (optional) |
 | Hosting | Streamlit Community Cloud (also works on Hugging Face Spaces and Render) |
 
@@ -63,17 +63,26 @@ python3 forge.py chat runs/hr/agent/agent.json                         # chat wi
 python3 -m pytest tests                                                # tests
 ```
 
-To use a real model: install Ollama, run `ollama pull qwen2.5:3b`, then add `--llm ollama:qwen2.5:3b`
-(`--llm auto`, the default, uses Ollama if it's running and otherwise falls back to offline). Set `OLLAMA_HOST` to use a remote Ollama server.
+To use a real model (recommended; offline scores are optimistic):
+
+```bash
+export GROQ_API_KEY=...                 # free key from https://console.groq.com
+python3 forge.py build ... --llm groq   # default model llama-3.1-8b-instant; or --llm groq:<model-id>
+./run_demos.sh --llm groq:llama-3.1-8b-instant --judge-llm groq:llama-3.3-70b-versatile   # rebuild both demos with a real model
+```
+
+Use a *different* model as `--judge-llm` to limit self-preference bias. Local alternative: install Ollama, `ollama pull qwen2.5:3b`, use `--llm ollama:qwen2.5:3b`.
+`--llm auto` (the default) uses Ollama if it is running, else Groq if `GROQ_API_KEY` is set, else offline. In the web app, pick the model in the
+**Model** dropdown on the Build screen.
 
 ## Deploy
 
 See [HOSTING.md](HOSTING.md). On a hosted server the documents folder in the build form must be inside the project (for example `demos/hr/docs`),
-there is usually no Ollama so builds run in offline mode, and the disk is temporary, so copy `runs/<name>/` off before the app sleeps.
+builds use Groq if you add `GROQ_API_KEY` to the app's secrets (otherwise offline mode), and the disk is temporary, so copy `runs/<name>/` off before the app sleeps.
 
 ## Things to know
 
-- The two bundled demos (`runs/hr`, `runs/procurement`) were built in **offline mode**: no AI model was used, so their scores are optimistic. The real-model code paths exist but have not been tested against a model yet.
+- The two bundled demos (`runs/hr`, `runs/procurement`) were built in **offline mode**: no AI model was used, so their scores are optimistic. Rebuild them with `./run_demos.sh --llm groq ...` and commit the new `runs/`. The Groq client is unit-tested against a mock server, and a full build against a deliberately useless model finishes and reports a low score instead of crashing.
 - Search is keyword-based, so questions phrased very differently from the documents can be missed.
 - The test questions are generated from your own documents. They measure faithfulness to those documents, not real user behaviour, and there are only a few of them, so read the confidence range.
 

@@ -27,12 +27,14 @@ def _rel(p):
 
 def _llm(spec):
     """Never crash a session because Ollama is unreachable: fall back to offline."""
-    from forgeai.llm import get_llm, OfflineLLM, ollama_available
+    from forgeai.llm import get_llm, OfflineLLM, ollama_available, groq_available
     spec = spec or "auto"
     if spec.startswith("ollama"):
         model = spec.split(":", 1)[1] if ":" in spec else None
         if not ollama_available(model=model):
             return OfflineLLM()
+    if spec.startswith("groq") and not groq_available():
+        return OfflineLLM()
     return get_llm(spec)
 
 

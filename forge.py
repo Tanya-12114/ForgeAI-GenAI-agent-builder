@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """ForgeAI CLI.
-  python forge.py build --brief "..." --docs ./docs --out runs/x [--answers answers.json] [--llm ollama:qwen2.5:3b]
+  python forge.py build --brief "..." --docs ./docs --out runs/x [--answers answers.json] [--llm groq | ollama:qwen2.5:3b]
   python forge.py chat runs/x/agent/agent.json
   python forge.py demos [--llm ...]
 """

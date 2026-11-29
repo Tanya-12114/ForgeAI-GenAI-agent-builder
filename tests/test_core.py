@@ -1,4 +1,4 @@
-import json, sys, unittest
+import json, os, sys, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from forgeai.tools import calculator, csv_lookup
@@ -85,6 +85,74 @@ class T(unittest.TestCase):
         bad = re.compile(r"^\s*(?:import|from)\s+(streamlit|gradio)\b", re.M)
         for f in (Path(__file__).resolve().parent.parent / "forgeai").glob("*.py"):
             self.assertIsNone(bad.search(f.read_text(encoding="utf-8")), f"{f.name} imports a UI framework")
+
+
+class TestGroqBackend(unittest.TestCase):
+    """Groq client against a local mock of its OpenAI-compatible endpoint (no network, no key needed)."""
+
+    def _serve(self, handler_fn):
+        import http.server, threading
+
+        class H(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *a): pass
+
+            def do_POST(self):
+                body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                code, hdrs, payload = handler_fn(body, self.headers)
+                data = json.dumps(payload).encode()
+                self.send_response(code)
+                for k, v in hdrs.items():
+                    self.send_header(k, v)
+                self.send_header("Content-Length", str(len(data))); self.end_headers(); self.wfile.write(data)
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.shutdown)
+        return f"http://127.0.0.1:{srv.server_port}/openai/v1"
+
+    def test_chat_retries_on_rate_limit_and_sends_auth(self):
+        from forgeai.llm import GroqLLM
+        seen = []
+
+        def fn(body, h):
+            seen.append(h["Authorization"])
+            if len(seen) == 1:
+                return 429, {"retry-after": "0"}, {"error": "rate limited"}
+            return 200, {}, {"choices": [{"message": {"content": "hello"}}]}
+        llm = GroqLLM("m", api_key="k", base=self._serve(fn))
+        self.assertEqual(llm.chat("s", "u"), "hello")
+        self.assertEqual(seen, ["Bearer k", "Bearer k"])
+        self.assertEqual(llm.budget.calls, 1)           # a retry is not a second budgeted call
+
+    def test_json_mode_falls_back_when_server_rejects_response_format(self):
+        from forgeai.llm import GroqLLM
+
+        def fn(body, h):
+            if "response_format" in body:
+                return 400, {}, {"error": "'messages' must contain the word 'json'"}
+            return 200, {}, {"choices": [{"message": {"content": "```json\n{\"a\": 1}\n```"}}]}
+        llm = GroqLLM("m", api_key="k", base=self._serve(fn))
+        self.assertEqual(llm.json("s", "u"), {"a": 1})
+
+    def test_bad_key_raises_llmerror_and_missing_key_is_reported(self):
+        from forgeai.llm import GroqLLM, LLMError
+        llm = GroqLLM("m", api_key="bad", base=self._serve(lambda b, h: (401, {}, {"error": "invalid key"})))
+        with self.assertRaises(LLMError):
+            llm.chat("s", "u")
+        old = os.environ.pop("GROQ_API_KEY", None)
+        try:
+            with self.assertRaises(LLMError):
+                GroqLLM("m")
+        finally:
+            if old: os.environ["GROQ_API_KEY"] = old
+
+    def test_get_llm_specs(self):
+        from forgeai.llm import get_llm, GroqLLM
+        os.environ["GROQ_API_KEY"] = "k"
+        try:
+            self.assertEqual(get_llm("groq:llama-3.3-70b-versatile").name, "groq:llama-3.3-70b-versatile")
+            self.assertIsInstance(get_llm("groq"), GroqLLM)
+        finally:
+            del os.environ["GROQ_API_KEY"]
 
 
 if __name__ == "__main__":

@@ -27,6 +27,14 @@ RUNS = Path(os.environ.get("FORGE_RUNS_DIR", ROOT / "runs"))
 MAX_SECONDS = int(os.environ.get("FORGE_MAX_SECONDS", "900"))      # per-build wall-clock budget (shared hosts are small)
 MAX_CALLS = int(os.environ.get("FORGE_MAX_LLM_CALLS", "400"))
 
+# Streamlit Cloud keeps keys in "Secrets"; expose them to the factory as environment variables.
+for _k in ("GROQ_API_KEY", "GROQ_API_BASE", "FORGE_GROQ_MODEL", "OLLAMA_HOST"):
+    try:
+        if _k in st.secrets and not os.environ.get(_k):
+            os.environ[_k] = str(st.secrets[_k])
+    except Exception:                                                # no secrets file: fine
+        pass
+
 # Point the shared backend at this deployment (done once; the module is cached across Streamlit reruns).
 forge_ui.ROOT = ROOT
 forge_ui.RUNS_DIR = RUNS
