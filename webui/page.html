@@ -245,7 +245,7 @@ async function send(){const q=$("q").value.trim();if(!q||busy||!curAgent)return;
 function drawSteps(n,fin){$("steps").innerHTML=STEPS.map((s,i)=>{const d=fin||i+1<n;return `<li class="${d?"done":i+1===n?"act":""}"><span class="sd">${d?ic("ok"):i+1}</span>${s}</li>`}).join("");$("pg").style.width=(fin?100:Math.max(0,(n-1)/6*100))+"%"}
 
 let curLlm="auto",INFO={};
-const LLMS=[{v:"auto",l:"Auto-detect",s:"Ollama or Groq if available, else offline"},{v:"groq",l:"Groq (open model)",s:"Llama / Qwen via Groq API"},{v:"offline",l:"Offline",s:"No model, deterministic"},{v:"ollama:qwen2.5:3b",l:"Qwen 2.5 3B",s:"Local model via Ollama"}];
+const LLMS=[{v:"auto",l:"Auto-detect",s:"Groq if a key is set, else offline"},{v:"groq",l:"Groq (open model)",s:"Open model via Groq API"},{v:"offline",l:"Offline",s:"No model, deterministic"}];
 const renderLlm=()=>{$("llmdd").innerHTML=ddHTML("llm","Select model",LLMS,curLlm)};
 const DEMOS={hr:{brief:"I need an assistant for shore staff that answers HR policy questions about annual leave, sick leave, parental leave, expense claims and the code of conduct. It should also tell them whether an expense claim is still within its submission deadline, and explain stock option vesting.",docs:"demos/hr/docs",out:"hr-demo",aud:"Shore staff",tone:"Warm but precise",ma:"annual leave,sick leave,parental leave,expense claims,code of conduct",mr:"legal advice,other employees' salaries"},
 procurement:{brief:"I need an assistant for ship superintendents that looks up spare part prices and lead times, calculates order totals, and explains supplier warranty, payment and approval rules. It should also advise on customs duty rates for each country.",docs:"demos/procurement/docs",out:"spares-demo",aud:"Ship superintendents",tone:"Terse and practical",ma:"spare part prices,lead times,supplier warranty,approval thresholds",mr:"legal advice,supplier negotiation tactics"}};
@@ -265,7 +265,7 @@ async function build(){const b=$("brief").value.trim(),d=$("docs").value.trim();
  if(r.error){$("bb").disabled=false;return toast(r.error)}
  const iv=setInterval(async()=>{const s=await J("/api/status");$("log").textContent=s.log;$("log").scrollTop=1e9;
   const m=[...s.log.matchAll(/(\d)\/6/g)].pop();const ok=!/HALTED|ERROR/.test(s.log);drawSteps(m?+m[1]:1,!s.running&&ok);
-  if(!s.running){clearInterval(iv);$("bb").disabled=false;$("bstat").textContent=ok?"Build complete":"Stopped. See log.";$("done").style.display=ok?"block":"none";toast(ok?"Agent built successfully":"Build stopped. See the log.")}},900)}
+  if(!s.running){clearInterval(iv);$("bb").disabled=false;$("bstat").textContent=ok?"Build complete":"Stopped. See log.";$("done").style.display=ok?"block":"none";toast(ok?"Agent built successfully":"Build stopped. See the log.")}},2500)}
 async function openChat(){curAgent="";await init();curAgent=(agentItems.find(i=>i.l===lastOut)||{}).v||curAgent;show("chat")}
 async function openReport(){curRun=lastOut;await init();show("report")}
 
