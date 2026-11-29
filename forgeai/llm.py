@@ -147,7 +147,7 @@ class OllamaLLM(LLM):
 class GroqLLM(LLM):
     """Open-weights models served by Groq's OpenAI-compatible API (free tier available). Standard library only.
     Key: GROQ_API_KEY.  Endpoint override (any OpenAI-compatible server): GROQ_API_BASE."""
-    DEFAULT_MODEL = "llama-3.1-8b-instant"
+    DEFAULT_MODEL = "openai/gpt-oss-20b"
 
     def __init__(self, model=None, budget=None, api_key=None, base=None):
         super().__init__(budget)
@@ -155,11 +155,12 @@ class GroqLLM(LLM):
         self.key = api_key or os.environ.get("GROQ_API_KEY", "")
         self.base = (base or os.environ.get("GROQ_API_BASE") or "https://api.groq.com/openai/v1").rstrip("/")
         self.name = f"groq:{self.model}"
+        self._drop = set()                       # request options this model rejected (never resend them)
         if not self.key:
             raise LLMError("GROQ_API_KEY is not set")
 
-    PREFERRED = ["llama-3.1-8b-instant", "llama-3.3-70b-versatile", "meta-llama/llama-4-scout-17b-16e-instruct",
-                 "gemma2-9b-it", "llama3-8b-8192", "openai/gpt-oss-20b", "qwen/qwen3-32b"]
+    PREFERRED = ["openai/gpt-oss-20b", "llama-3.1-8b-instant", "llama-3.3-70b-versatile", "meta-llama/llama-4-scout-17b-16e-instruct",
+                 "gemma2-9b-it", "openai/gpt-oss-120b", "qwen/qwen3-32b"]
     NOT_CHAT = re.compile(r"whisper|tts|guard|playai|embed|orpheus|safeguard|moderation", re.I)
 
     def available_models(self):
@@ -214,6 +215,8 @@ class GroqLLM(LLM):
         if json_mode:
             body["response_format"] = {"type": "json_object"}
         self._tune(body)
+        for k in self._drop:
+            body.pop(k, None)
         last = "unknown error"
         for attempt in range(5):
             try:
@@ -230,12 +233,15 @@ class GroqLLM(LLM):
                     self._resolve_model()
                     body["model"] = self.model
                     self._tune(body)
+                    for k in self._drop:
+                        body.pop(k, None)
                     continue
                 if e.code in (401, 403):
                     raise LLMError("Groq rejected the API key (HTTP %s) - check GROQ_API_KEY. %s" % (e.code, detail))
                 if e.code == 400 and ("response_format" in body or "reasoning_effort" in body):
-                    body.pop("response_format", None)               # JSON mode refused (e.g. prompt lacks the word 'json')
-                    body.pop("reasoning_effort", None)              # or the model does not know this option
+                    for k in ("response_format", "reasoning_effort"):   # JSON mode / thinking option refused: drop for good
+                        if body.pop(k, None) is not None:
+                            self._drop.add(k)
                     continue
                 if e.code in (429, 500, 502, 503, 504):              # rate limit / transient: honour Retry-After, back off
                     try:
