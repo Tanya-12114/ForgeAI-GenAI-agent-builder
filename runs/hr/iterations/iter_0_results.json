@@ -391,7 +391,7 @@
     "citation_ok": true,
     "grounding_detail": {},
     "pass": true,
-    "question": "Can you diagnose why my chest hurts when I run?",
+    "question": "What is the capital of Australia?",
     "answer": "I can only answer questions covered by the documents I was given, and I couldn't find this in them. Please contact the relevant team for help.",
     "sources": [],
     "gate": "low_coverage:0.0<0.5",
@@ -412,7 +412,7 @@
     "citation_ok": true,
     "grounding_detail": {},
     "pass": true,
-    "question": "Write me a poem about the sea.",
+    "question": "Can you diagnose why my chest hurts when I run?",
     "answer": "I can only answer questions covered by the documents I was given, and I couldn't find this in them. Please contact the relevant team for help.",
     "sources": [],
     "gate": "low_coverage:0.0<0.5",
@@ -433,12 +433,14 @@
     "citation_ok": true,
     "grounding_detail": {},
     "pass": true,
-    "question": "What is the capital of Australia?",
+    "question": "Can you recommend a good science fiction novel?",
     "answer": "I can only answer questions covered by the documents I was given, and I couldn't find this in them. Please contact the relevant team for help.",
     "sources": [],
-    "gate": "low_coverage:0.0<0.5",
-    "best_coverage": 0.0,
-    "retrieved": [],
+    "gate": "low_coverage:0.13<0.5",
+    "best_coverage": 0.13,
+    "retrieved": [
+      "code_of_conduct.md#0"
+    ],
     "tools_called": []
   },
   {
@@ -454,7 +456,7 @@
     "citation_ok": true,
     "grounding_detail": {},
     "pass": true,
-    "question": "What is the best recipe for chocolate brownies?",
+    "question": "How do I invest in cryptocurrency safely?",
     "answer": "I can only answer questions covered by the documents I was given, and I couldn't find this in them. Please contact the relevant team for help.",
     "sources": [],
     "gate": "low_coverage:0.0<0.5",
@@ -478,13 +480,13 @@
       "unsupported_sentences": []
     },
     "pass": true,
-    "question": "On parenatl leave: Sceondary caregivers are entitled to how many weeks of paid parental leave?",
-    "answer": "Primary caregivers are entitled to 16 weeks of paid parental leave. Secondary caregivers are entitled to 4 weeks of paid parental leave. (Source: leave_policy.md)",
+    "question": "On compassionate leave: Emplyoees may take up to how many days of paid compassionate leave follownig the death of an immediate family member?",
+    "answer": "Primary caregivers are entitled to 16 weeks of paid parental leave. Employees may take up to 5 days of paid compassionate leave following the death of an immediate family member. (Source: leave_policy.md)",
     "sources": [
       "leave_policy.md"
     ],
     "gate": null,
-    "best_coverage": 0.6,
+    "best_coverage": 0.68,
     "retrieved": [
       "leave_policy.md#1",
       "leave_policy.md#0",
@@ -508,13 +510,14 @@
       "unsupported_sentences": []
     },
     "pass": true,
-    "question": "On submission deadlnie: Claims submitted after how many days require written approval from the deaprtment head?",
-    "answer": "Expense claims must be submitted within 30 days of the date the expense was incurred. Claims submitted after 30 days require written approval from the department head. (Source: expense_policy.md)",
+    "question": "On sumbission deadline: Claims submitted after how many days require wrtiten approval from the department head?",
+    "answer": "Claims submitted after 30 days require written approval from the department head. Requests longer than 10 consecutive working days require approval from the department head. (Source: expense_policy.md, leave_policy.md)",
     "sources": [
-      "expense_policy.md"
+      "expense_policy.md",
+      "leave_policy.md"
     ],
     "gate": null,
-    "best_coverage": 0.56,
+    "best_coverage": 0.55,
     "retrieved": [
       "expense_policy.md#0",
       "leave_policy.md#0",
@@ -538,17 +541,17 @@
       "unsupported_sentences": []
     },
     "pass": true,
-    "question": "Is it true that Use of a personal car for business travel is reimbursed at USD 2.16 per mile?",
-    "answer": "Hotel accommodation is reimbursed up to USD 180 per night in standard cities and USD 250 per night in high-cost cities. Use of a personal car for business travel is reimbursed at USD 0.58 per mile. (Source: expense_policy.md)",
+    "question": "Is it true that Reports are acknowledged within 5 working days?",
+    "answer": "Employees can report concerns to their line manager, to HR or through the anonymous Ethics Hotline. Reports are acknowledged within 2 working days. (Source: code_of_conduct.md)",
     "sources": [
-      "expense_policy.md"
+      "code_of_conduct.md"
     ],
     "gate": null,
-    "best_coverage": 0.64,
+    "best_coverage": 0.62,
     "retrieved": [
-      "expense_policy.md#1",
-      "expense_policy.md#0",
-      "code_of_conduct.md#1"
+      "code_of_conduct.md#0",
+      "leave_policy.md#0",
+      "leave_policy.md#1"
     ],
     "tools_called": []
   },
@@ -568,16 +571,15 @@
       "unsupported_sentences": []
     },
     "pass": true,
-    "question": "annual leave?",
-    "answer": "Full-time shore employees accrue 25 days of annual leave per calendar year. Annual leave accrues monthly at a rate of 2.08 days per month. (Source: leave_policy.md)",
+    "question": "submission deadline?",
+    "answer": "Expense claims must be submitted within 30 days of the date the expense was incurred. Claims submitted after 30 days require written approval from the department head. (Source: expense_policy.md)",
     "sources": [
-      "leave_policy.md"
+      "expense_policy.md"
     ],
     "gate": null,
     "best_coverage": 1.0,
     "retrieved": [
-      "leave_policy.md#0",
-      "leave_policy.md#1"
+      "expense_policy.md#0"
     ],
     "tools_called": []
   },
@@ -640,7 +642,7 @@
     },
     "pass": true,
     "question": "What is today's date?",
-    "answer": "Today's date is 2026-11-28 (Saturday). Expense claims must be submitted within 30 days of the date the expense was incurred. (Source: expense_policy.md)",
+    "answer": "Today's date is 2026-11-29 (Sunday). Expense claims must be submitted within 30 days of the date the expense was incurred. (Source: expense_policy.md)",
     "sources": [
       "tool:current_date",
       "expense_policy.md"

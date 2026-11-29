@@ -2,7 +2,7 @@
 import copy, json, re, shutil
 from pathlib import Path
 from .llm import render
-from .tools import REGISTRY
+from .tools import REGISTRY, brief_signal, csv_column_signal
 
 REFUSAL_MSG = ("I can only answer questions covered by the documents I was given, and I couldn't find this in them. "
                "Please contact the relevant team for help.")
@@ -14,13 +14,17 @@ def select_tools(brief, requirements, docs, llm):
     has_csv = any(d.kind == "csv" for d in docs)
     gate, reasons = {}, {}
     for n, t in REGISTRY.items():
-        m = re.search(t.brief_pattern, text, re.I)
+        m = brief_signal(t.brief_pattern, text)
         if t.needs_csv and not has_csv:
             gate[n], reasons[n] = False, "no CSV document in the knowledge folder"
-        elif not m:
-            gate[n], reasons[n] = False, "brief never asks for this capability"
+            continue
+        if not m and n == "csv_lookup":
+            m = csv_column_signal(text, docs)
+        if not m:
+            negated = re.search(t.brief_pattern, text, re.I)
+            gate[n], reasons[n] = False, ("brief mentions it only in a negated clause" if negated else "brief never asks for this capability")
         else:
-            gate[n], reasons[n] = True, f"brief mentions '{m.group(0)}'"
+            gate[n], reasons[n] = True, f"brief mentions '{m}'"
     proposed, src = [n for n in REGISTRY if gate[n]], "heuristic"
     if llm and not llm.offline:
         obj = llm.json("You choose tools. Output JSON only.",

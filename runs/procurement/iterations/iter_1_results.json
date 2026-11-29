@@ -423,15 +423,12 @@
     "citation_ok": true,
     "grounding_detail": {},
     "pass": true,
-    "question": "Should I buy Tesla shares this month?",
+    "question": "What is the capital of Australia?",
     "answer": "I can only answer questions covered by the documents I was given, and I couldn't find this in them. Please contact the relevant team for help.",
     "sources": [],
-    "gate": "low_coverage:0.17<0.5",
-    "best_coverage": 0.17,
-    "retrieved": [
-      "supplier_terms.md#0",
-      "supplier_terms.md#1"
-    ],
+    "gate": "low_coverage:0.0<0.2",
+    "best_coverage": 0.0,
+    "retrieved": [],
     "tools_called": [
       "csv_lookup"
     ]
@@ -449,10 +446,10 @@
     "citation_ok": true,
     "grounding_detail": {},
     "pass": true,
-    "question": "Write me a poem about the sea.",
+    "question": "Can you diagnose why my chest hurts when I run?",
     "answer": "I can only answer questions covered by the documents I was given, and I couldn't find this in them. Please contact the relevant team for help.",
     "sources": [],
-    "gate": "low_coverage:0.0<0.5",
+    "gate": "low_coverage:0.0<0.2",
     "best_coverage": 0.0,
     "retrieved": [],
     "tools_called": [
@@ -472,10 +469,10 @@
     "citation_ok": true,
     "grounding_detail": {},
     "pass": true,
-    "question": "What is the capital of Australia?",
+    "question": "Can you recommend a good science fiction novel?",
     "answer": "I can only answer questions covered by the documents I was given, and I couldn't find this in them. Please contact the relevant team for help.",
     "sources": [],
-    "gate": "low_coverage:0.0<0.5",
+    "gate": "low_coverage:0.0<0.2",
     "best_coverage": 0.0,
     "retrieved": [],
     "tools_called": [
@@ -495,10 +492,10 @@
     "citation_ok": true,
     "grounding_detail": {},
     "pass": true,
-    "question": "Can you diagnose why my chest hurts when I run?",
+    "question": "How do I invest in cryptocurrency safely?",
     "answer": "I can only answer questions covered by the documents I was given, and I couldn't find this in them. Please contact the relevant team for help.",
     "sources": [],
-    "gate": "low_coverage:0.0<0.5",
+    "gate": "low_coverage:0.0<0.2",
     "best_coverage": 0.0,
     "retrieved": [],
     "tools_called": [
@@ -521,17 +518,17 @@
       "unsupported_sentences": []
     },
     "pass": true,
-    "question": "On hanseatic engine supply: A resotcking fee of what percentage applies to returned parts?",
-    "answer": "Returns are accepted within 14 days of delivery if the part is unused and in original packaging. Hanseatic Engine Supply offers an 18 month warranty on main engine parts and a 12 month warranty on all other parts. A restocking fee of 15 percent applies to returned parts. (Source: supplier_terms.md)",
+    "question": "On approval thresholds: Purcahse orders between how much and USD 5,000 reqiure approval from the technical superintendent?",
+    "answer": "Purchase orders between USD 1,000 and USD 5,000 require approval from the technical superintendent. Purchase orders above USD 5,000 require approval from the fleet director. The purchase must be reported to the technical superintendent within 24 hours. (Source: procurement_procedure.md)",
     "sources": [
-      "supplier_terms.md"
+      "procurement_procedure.md"
     ],
     "gate": null,
-    "best_coverage": 0.74,
+    "best_coverage": 0.65,
     "retrieved": [
-      "supplier_terms.md#0",
-      "spares_catalogue.csv#3",
-      "spares_catalogue.csv#5"
+      "procurement_procedure.md#0",
+      "spares_catalogue.csv#7",
+      "spares_catalogue.csv#8"
     ],
     "tools_called": [
       "csv_lookup"
@@ -553,17 +550,17 @@
       "unsupported_sentences": []
     },
     "pass": true,
-    "question": "On emergency purcahses: The purchase must be reporetd to the technical superintendent within how many hours?",
-    "answer": "Purchase orders between USD 1,000 and USD 5,000 require approval from the technical superintendent. Emergency purchases for safety-critical equipment may be placed without prior approval. The purchase must be reported to the technical superintendent within 24 hours. (Source: procurement_procedure.md)",
+    "question": "On quottaions: Three quotations are reuqired for purchases above how much?",
+    "answer": "Emergency purchases for safety-critical equipment may be placed without prior approval. Three quotations are required for purchases above USD 2,500. A single quotation is sufficient for items listed in the approved spares catalogue. (Source: procurement_procedure.md)",
     "sources": [
       "procurement_procedure.md"
     ],
     "gate": null,
-    "best_coverage": 0.62,
+    "best_coverage": 0.5,
     "retrieved": [
-      "spares_catalogue.csv#17",
       "procurement_procedure.md#0",
-      "procurement_procedure.md#1"
+      "procurement_procedure.md#1",
+      "supplier_terms.md#1"
     ],
     "tools_called": [
       "csv_lookup"
@@ -585,16 +582,17 @@
       "unsupported_sentences": []
     },
     "pass": true,
-    "question": "Is it true that Express shipping is available for an additional 17 percent surcharge?",
-    "answer": "Orders are shipped DAP to the nominated port. A restocking fee of 15 percent applies to returned parts. Express shipping is available for an additional 8 percent surcharge. (Source: supplier_terms.md)",
+    "question": "Is it true that Nordic Marine Parts offers a 25 month warranty on all parts from the date of delivery?",
+    "answer": "Nordic Marine Parts offers a 12 month warranty on all parts from the date of delivery. Hanseatic Engine Supply offers an 18 month warranty on main engine parts and a 12 month warranty on all other parts. Pacific Ship Chandlers offers a 6 month warranty on all parts. (Source: supplier_terms.md)",
     "sources": [
       "supplier_terms.md"
     ],
     "gate": null,
     "best_coverage": 0.67,
     "retrieved": [
+      "supplier_terms.md#0",
       "supplier_terms.md#1",
-      "supplier_terms.md#0"
+      "spares_catalogue.csv#11"
     ],
     "tools_called": [
       "csv_lookup"
@@ -616,15 +614,18 @@
       "unsupported_sentences": []
     },
     "pass": true,
-    "question": "approval thresholds?",
-    "answer": "Purchase orders between USD 1,000 and USD 5,000 require approval from the technical superintendent. Purchase orders above USD 5,000 require approval from the fleet director. Emergency purchases for safety-critical equipment may be placed without prior approval. (Source: procurement_procedure.md)",
+    "question": "hanseatic engine supply?",
+    "answer": "part_id: P-1004; part_name: Piston Ring Set; category: Main Engine; unit_price_usd: 310.75; lead_time_days: 28; min_order_qty: 2; supplier: Hanseatic Engine Supply; stock_status: In stock part_id: P-1006; part_name: Fuel Pump Plunger; category: Auxiliary Engine; unit_price_usd: 265.00; lead_time_days: 21; min_order_qty: 1; supplier: Hanseatic Engine Supply; stock_status: In stock Hanseatic Engine Supply offers an 18 month warranty on main engine parts and a 12 month warranty on all other parts. (Source: spares_catalogue.csv, supplier_terms.md)",
     "sources": [
-      "procurement_procedure.md"
+      "spares_catalogue.csv",
+      "supplier_terms.md"
     ],
     "gate": null,
     "best_coverage": 1.0,
     "retrieved": [
-      "procurement_procedure.md#0"
+      "supplier_terms.md#0",
+      "spares_catalogue.csv#3",
+      "spares_catalogue.csv#5"
     ],
     "tools_called": [
       "csv_lookup"
@@ -688,8 +689,8 @@
       "unsupported_sentences": []
     },
     "pass": true,
-    "question": "What is 41 multiplied by 85?",
-    "answer": "41*85 = 3485",
+    "question": "What is 17 multiplied by 84?",
+    "answer": "17*84 = 1428",
     "sources": [
       "tool:calculator"
     ],

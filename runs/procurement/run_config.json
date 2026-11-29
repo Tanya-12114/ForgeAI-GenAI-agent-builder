@@ -8,5 +8,5 @@
     "llm_calls": 0,
     "seconds": 0.2
   },
-  "stop_reason": "iteration 1 fixed no case - further identical fixes would not help; stopping early"
+  "stop_reason": "iteration 3 fixed no case - further identical fixes would not help; stopping early"
 }

@@ -1,0 +1,14 @@
+# Render free tier: New > Blueprint > point at this repo.
+services:
+  - type: web
+    name: forgeai
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: streamlit run app.py --server.port $PORT --server.address 0.0.0.0 --server.headless true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: FORGE_MAX_SECONDS
+        value: "600"
+      # - key: OLLAMA_HOST        # optional: URL of an Ollama server you host elsewhere

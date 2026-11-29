@@ -85,15 +85,44 @@ class ToolSpec:
 
 
 REGISTRY = {
+    # Patterns are deliberately specific: a bare word like "part", "record", "total" or "today" appears in
+    # unrelated briefs and used to attach tools the brief never needed (a factory defect).
     "calculator": ToolSpec("calculator", "Evaluate an arithmetic expression (totals, percentages, conversions).",
-                           r"calculat|order total|\btotals?\b|compute|multipl|percentage|\bsum\b|budget math|convert"),
+                           r"calculat|order totals?|\bcompute|multipl|\bsum of\b|add(?:ing)? up|percentage of|work(?:s|ing)? out (?:the )?(?:cost|total)"),
     "current_date": ToolSpec("current_date", "Return today's date (deadlines, 'how many days left').",
-                             r"deadline|today|current date|still within|due date|days (left|until|remaining)|expir|overdue|how long ago"),
+                             r"deadline|current date|today'?s date|still within|due date|days (?:left|until|remaining)|expir|overdue|how long ago|how many days"),
     "csv_lookup": ToolSpec("csv_lookup", "Exact row lookup in the CSV catalogue/table supplied with the knowledge base.",
-                           r"look ?up|price|catalog|lead time|stock|\bparts?\b|\bsku\b|inventory|\brows?\b|record", needs_csv=True),
+                           r"look ?up|\bprices?\b|pricing|catalog(?:ue)?|lead times?|\bskus?\b|inventory|part numbers?|stock levels?|unit costs?",
+                           needs_csv=True),
     "open_meteo": ToolSpec("open_meteo", "Live weather for a city via the keyless open-meteo public API.",
-                           r"weather|forecast|temperature|\brain\b|\bwind\b|sea state|storm"),
+                           r"weather|forecast|temperature|sea state|wind speed|rainfall"),
 }
+
+_NEGATORS = re.compile(r"\b(?:no|not|never|without|exclud\w*|except|nor|don'?t|doesn'?t|won'?t|can'?t|shouldn'?t|isn'?t|aren'?t)\b", re.I)
+
+
+def brief_signal(pattern: str, text: str, window: int = 40):
+    """First match of `pattern` in `text` that is NOT negated in the same clause ("no weather", "without price lookups").
+    Returns the matched string or None."""
+    for m in re.finditer(pattern, text, re.I):
+        clause = re.split(r"[.;!?\n]", text[max(0, m.start() - window):m.start()])[-1]
+        if not _NEGATORS.search(clause):
+            return m.group(0)
+    return None
+
+
+def csv_column_signal(text: str, docs):
+    """Data-driven evidence for csv_lookup: the brief names one of the CSV's own column headers (e.g. 'unit price')."""
+    low = re.sub(r"[_\-]+", " ", text.lower())
+    for d in docs:
+        if d.kind != "csv":
+            continue
+        for c in d.columns:
+            name = re.sub(r"[_\-]+", " ", c.lower()).strip()
+            if len(name) >= 5 and name not in ("name", "item", "description", "supplier", "category") and re.search(r"\b" + re.escape(name) + r"\b", low):
+                return f"column '{c}'"
+    return None
+
 
 # ---- runtime argument extraction (deterministic fallback; also used offline) ----
 _ARITH = re.compile(r"(\d[\d,]*(?:\.\d+)?(?:\s*(?:[-+*/x\u00d7^%]|times|plus|minus|multiplied by|divided by)\s*\d[\d,]*(?:\.\d+)?)+)", re.I)

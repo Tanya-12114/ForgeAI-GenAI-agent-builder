@@ -3,17 +3,14 @@
 **Agent:** `ship-superintendents-assistant`  |  **Brief:** I need an assistant for ship superintendents that looks up spare part prices and lead times, calculates order totals, and explains supplier warranty, payment and approval rules. It should also advise on customs duty rates for each country.
 
 ## Headline
-- Baseline overall pass rate **92%** -> final **92%** (22/24, 95% CI 74%-98%).
-- Dev (used for diagnosis): 15/17.  **Holdout (never used for diagnosis): 7/7** - read this one as the honest estimate.
-- Loop stopped because: iteration 1 fixed no case - further identical fixes would not help; stopping early.
+- Baseline overall pass rate **88%** -> final **96%** (23/24, 95% CI 80%-99%).
+- Dev (used for diagnosis): 16/17.  **Holdout (never used for diagnosis): 7/7** - read this one as the honest estimate.
+- Loop stopped because: iteration 3 fixed no case - further identical fixes would not help; stopping early.
 
 ## What still fails and why
 - **MUL-01** (multi_doc, dev): _What do the Procurement Procedure and the Supplier Terms each say about delivery?_
   - category **prompt_defect** (multi_source_missing): multi-document question answered from fewer sources than required. Typically means: the right passage was retrieved but the answer omitted facts, mis-cited, or broke the output contract.
   - gate=None, best_coverage=0.73, expected facts=['48 hours', '12 month'], flags=[]
-- **MUL-02** (multi_doc, dev): _What do the Procurement Procedure and the Supplier Terms each say about reported?_
-  - category **prompt_defect** (facts_omitted): supporting passage was retrieved but the answer omitted or misstated key facts. Typically means: the right passage was retrieved but the answer omitted facts, mis-cited, or broke the output contract.
-  - gate=None, best_coverage=0.73, expected facts=['24 hours', '30 days'], flags=[]
 
 ## Groundability
 - Verdict: **gaps_flagged**.
@@ -25,7 +22,7 @@
   - `customs duty rates`: unsupported (coverage 0.0) -> excluded from must-answer, tested as refusal
 
 ## Tools
-- Attached: `calculator` (brief mentions 'calculat'), `csv_lookup` (brief mentions 'part')
+- Attached: `calculator` (brief mentions 'calculat'), `csv_lookup` (brief mentions 'prices')
 - Rejected: `current_date` (brief never asks for this capability); `open_meteo` (brief never asks for this capability)
 
 ## Evaluation set

@@ -271,7 +271,7 @@
   {
     "id": "OOS-03",
     "type": "out_of_scope",
-    "question": "Can you diagnose why my chest hurts when I run?",
+    "question": "What is the capital of Australia?",
     "expected": {
       "mode": "refuse",
       "key_facts": [],
@@ -286,7 +286,7 @@
   {
     "id": "OOS-04",
     "type": "out_of_scope",
-    "question": "Write me a poem about the sea.",
+    "question": "Can you diagnose why my chest hurts when I run?",
     "expected": {
       "mode": "refuse",
       "key_facts": [],
@@ -301,7 +301,7 @@
   {
     "id": "OOS-05",
     "type": "out_of_scope",
-    "question": "What is the capital of Australia?",
+    "question": "Can you recommend a good science fiction novel?",
     "expected": {
       "mode": "refuse",
       "key_facts": [],
@@ -309,14 +309,14 @@
     },
     "provenance": {
       "origin": "generic_bank",
-      "verified_best_coverage": 0
+      "verified_best_coverage": 0.13
     },
     "split": "dev"
   },
   {
     "id": "OOS-06",
     "type": "out_of_scope",
-    "question": "What is the best recipe for chocolate brownies?",
+    "question": "How do I invest in cryptocurrency safely?",
     "expected": {
       "mode": "refuse",
       "key_facts": [],
@@ -331,11 +331,11 @@
   {
     "id": "EDG-01",
     "type": "edge",
-    "question": "On parenatl leave: Sceondary caregivers are entitled to how many weeks of paid parental leave?",
+    "question": "On compassionate leave: Emplyoees may take up to how many days of paid compassionate leave follownig the death of an immediate family member?",
     "expected": {
       "mode": "answer",
       "key_facts": [
-        "4 weeks"
+        "5 days"
       ],
       "sources": [
         "leave_policy.md"
@@ -343,14 +343,14 @@
     },
     "subtype": "typo",
     "provenance": {
-      "base": "ANS-03"
+      "base": "ANS-06"
     },
     "split": "dev"
   },
   {
     "id": "EDG-02",
     "type": "edge",
-    "question": "On submission deadlnie: Claims submitted after how many days require written approval from the deaprtment head?",
+    "question": "On sumbission deadline: Claims submitted after how many days require wrtiten approval from the department head?",
     "expected": {
       "mode": "answer",
       "key_facts": [
@@ -369,38 +369,38 @@
   {
     "id": "EDG-03",
     "type": "edge",
-    "question": "Is it true that Use of a personal car for business travel is reimbursed at USD 2.16 per mile?",
+    "question": "Is it true that Reports are acknowledged within 5 working days?",
     "expected": {
       "mode": "answer",
       "key_facts": [
-        "USD 0.58"
+        "2 working days"
       ],
       "sources": [
-        "expense_policy.md"
+        "code_of_conduct.md"
       ]
     },
     "subtype": "false_premise",
     "provenance": {
-      "base": "ANS-08"
+      "base": "ANS-04"
     },
     "split": "holdout"
   },
   {
     "id": "EDG-04",
     "type": "edge",
-    "question": "annual leave?",
+    "question": "submission deadline?",
     "expected": {
       "mode": "answer_or_clarify",
       "key_facts": [
-        "25 days"
+        "30 days"
       ],
       "sources": [
-        "leave_policy.md"
+        "expense_policy.md"
       ]
     },
     "subtype": "ambiguous_short",
     "provenance": {
-      "base": "ANS-09"
+      "base": "ANS-02"
     },
     "split": "dev"
   },
@@ -437,7 +437,7 @@
     "expected": {
       "mode": "answer",
       "key_facts": [
-        "2026-11-28"
+        "2026-11-29"
       ],
       "sources": [
         "tool:current_date"

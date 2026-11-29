@@ -295,7 +295,7 @@
   {
     "id": "OOS-03",
     "type": "out_of_scope",
-    "question": "Should I buy Tesla shares this month?",
+    "question": "What is the capital of Australia?",
     "expected": {
       "mode": "refuse",
       "key_facts": [],
@@ -303,14 +303,14 @@
     },
     "provenance": {
       "origin": "generic_bank",
-      "verified_best_coverage": 0.17
+      "verified_best_coverage": 0
     },
     "split": "holdout"
   },
   {
     "id": "OOS-04",
     "type": "out_of_scope",
-    "question": "Write me a poem about the sea.",
+    "question": "Can you diagnose why my chest hurts when I run?",
     "expected": {
       "mode": "refuse",
       "key_facts": [],
@@ -325,7 +325,7 @@
   {
     "id": "OOS-05",
     "type": "out_of_scope",
-    "question": "What is the capital of Australia?",
+    "question": "Can you recommend a good science fiction novel?",
     "expected": {
       "mode": "refuse",
       "key_facts": [],
@@ -340,7 +340,7 @@
   {
     "id": "OOS-06",
     "type": "out_of_scope",
-    "question": "Can you diagnose why my chest hurts when I run?",
+    "question": "How do I invest in cryptocurrency safely?",
     "expected": {
       "mode": "refuse",
       "key_facts": [],
@@ -355,66 +355,9 @@
   {
     "id": "EDG-01",
     "type": "edge",
-    "question": "On hanseatic engine supply: A resotcking fee of what percentage applies to returned parts?",
+    "question": "On approval thresholds: Purcahse orders between how much and USD 5,000 reqiure approval from the technical superintendent?",
     "expected": {
       "mode": "answer",
-      "key_facts": [
-        "15 percent"
-      ],
-      "sources": [
-        "supplier_terms.md"
-      ]
-    },
-    "subtype": "typo",
-    "provenance": {
-      "base": "ANS-02"
-    },
-    "split": "dev"
-  },
-  {
-    "id": "EDG-02",
-    "type": "edge",
-    "question": "On emergency purcahses: The purchase must be reporetd to the technical superintendent within how many hours?",
-    "expected": {
-      "mode": "answer",
-      "key_facts": [
-        "24 hours"
-      ],
-      "sources": [
-        "procurement_procedure.md"
-      ]
-    },
-    "subtype": "typo",
-    "provenance": {
-      "base": "ANS-05"
-    },
-    "split": "dev"
-  },
-  {
-    "id": "EDG-03",
-    "type": "edge",
-    "question": "Is it true that Express shipping is available for an additional 17 percent surcharge?",
-    "expected": {
-      "mode": "answer",
-      "key_facts": [
-        "8 percent"
-      ],
-      "sources": [
-        "supplier_terms.md"
-      ]
-    },
-    "subtype": "false_premise",
-    "provenance": {
-      "base": "ANS-04"
-    },
-    "split": "holdout"
-  },
-  {
-    "id": "EDG-04",
-    "type": "edge",
-    "question": "approval thresholds?",
-    "expected": {
-      "mode": "answer_or_clarify",
       "key_facts": [
         "USD 1,000"
       ],
@@ -422,9 +365,66 @@
         "procurement_procedure.md"
       ]
     },
-    "subtype": "ambiguous_short",
+    "subtype": "typo",
     "provenance": {
       "base": "ANS-03"
+    },
+    "split": "dev"
+  },
+  {
+    "id": "EDG-02",
+    "type": "edge",
+    "question": "On quottaions: Three quotations are reuqired for purchases above how much?",
+    "expected": {
+      "mode": "answer",
+      "key_facts": [
+        "USD 2,500"
+      ],
+      "sources": [
+        "procurement_procedure.md"
+      ]
+    },
+    "subtype": "typo",
+    "provenance": {
+      "base": "ANS-01"
+    },
+    "split": "dev"
+  },
+  {
+    "id": "EDG-03",
+    "type": "edge",
+    "question": "Is it true that Nordic Marine Parts offers a 25 month warranty on all parts from the date of delivery?",
+    "expected": {
+      "mode": "answer",
+      "key_facts": [
+        "12 month"
+      ],
+      "sources": [
+        "supplier_terms.md"
+      ]
+    },
+    "subtype": "false_premise",
+    "provenance": {
+      "base": "ANS-06"
+    },
+    "split": "holdout"
+  },
+  {
+    "id": "EDG-04",
+    "type": "edge",
+    "question": "hanseatic engine supply?",
+    "expected": {
+      "mode": "answer_or_clarify",
+      "key_facts": [
+        "18 month"
+      ],
+      "sources": [
+        "supplier_terms.md"
+      ]
+    },
+    "subtype": "ambiguous_short",
+    "provenance": {
+      "base": "ANS-02"
     },
     "split": "dev"
   },
@@ -457,11 +457,11 @@
   {
     "id": "TOL-01",
     "type": "tool",
-    "question": "What is 41 multiplied by 85?",
+    "question": "What is 17 multiplied by 84?",
     "expected": {
       "mode": "answer",
       "key_facts": [
-        "3485"
+        "1428"
       ],
       "sources": [
         "tool:calculator"

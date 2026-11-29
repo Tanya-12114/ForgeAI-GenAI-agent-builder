@@ -6,26 +6,53 @@ from pathlib import Path
 from urllib.parse import urlparse, parse_qs
 
 ROOT = Path.cwd()
+RUNS_DIR = None      # None -> ROOT/"runs"; the Streamlit host overrides this (FORGE_RUNS_DIR)
+SANDBOX_DOCS = False  # True -> a build may only read document folders inside ROOT (used when hosted)
+LIMITS = {}          # optional build limits, e.g. {"max_calls": 400, "max_seconds": 900}
 AGENTS = {}          # path -> Agent (cached)
 JOBS = {"log": "", "running": False, "out": None}
 
 PAGE = (Path(__file__).parent / "ui_page.html").read_text(encoding="utf-8")
 
 
+def _runs():
+    return Path(RUNS_DIR) if RUNS_DIR else ROOT / "runs"
+
+
+def _rel(p):
+    """Agent paths are exchanged with the page relative to ROOT (or absolute when runs live elsewhere)."""
+    try:
+        return str(p.relative_to(ROOT))
+    except ValueError:
+        return str(p)
+
+
+def _llm(spec):
+    """Never crash a session because Ollama is unreachable: fall back to offline."""
+    from .llm import get_llm, OfflineLLM, ollama_available
+    spec = spec or "auto"
+    if spec.startswith("ollama"):
+        model = spec.split(":", 1)[1] if ":" in spec else None
+        if not ollama_available(model=model):
+            return OfflineLLM()
+    return get_llm(spec)
+
+
 def _agent(path):
     from .agent import Agent
-    from .llm import get_llm
     p = (ROOT / path).resolve()
+    if not p.is_relative_to(_runs().resolve()) or p.name != "agent.json":
+        raise ValueError("not an agent definition")
     if str(p) not in AGENTS:
         d = json.loads(p.read_text())
-        spec = "offline" if d["model"]["llm"] == "offline" else d["model"]["llm"]
-        AGENTS[str(p)] = Agent.from_file(p, get_llm(spec))
+        AGENTS[str(p)] = Agent.from_file(p, _llm(d["model"]["llm"]))
     return AGENTS[str(p)]
 
 
 def _list():
-    runs = sorted(p.parent.name for p in (ROOT / "runs").glob("*/requirements.md")) if (ROOT / "runs").exists() else []
-    agents = sorted(str(p.relative_to(ROOT)) for p in (ROOT / "runs").glob("*/agent/agent.json")) if (ROOT / "runs").exists() else []
+    R = _runs()
+    runs = sorted(p.parent.name for p in R.glob("*/requirements.md")) if R.exists() else []
+    agents = sorted(_rel(p) for p in R.glob("*/agent/agent.json")) if R.exists() else []
     samples = {}
     for a in agents:
         f = (ROOT / a).parent.parent / "evals" / "eval_set.json"
@@ -56,13 +83,64 @@ def _run_build(a):
             return len(s)
     try:
         with contextlib.redirect_stdout(Tee()):
-            build(a["brief"], a["docs"], ROOT / "runs" / a["out"], a.get("llm", "auto"), None,
-                  {k: v for k, v in a.get("answers", {}).items() if v}, interactive=False)
+            build(a["brief"], a["docs"], _runs() / a["out"], a.get("llm", "auto"), None,
+                  {k: v for k, v in a.get("answers", {}).items() if v}, interactive=False, **LIMITS)
     except SystemExit as e:
         JOBS["log"] += f"\nHALTED: {e}\n"
     except Exception:
         JOBS["log"] += "\nERROR:\n" + traceback.format_exc()
     JOBS["running"] = False
+
+
+def route(method, path, query=None, data=None):
+    """The whole JSON API as a pure function: returns a JSON-able object, or ("html", text) for the page.
+    Shared by the stdlib HTTP server below and by the Streamlit host (app.py), so both serve the identical UI."""
+    q, data = query or {}, data or {}
+    if method == "GET":
+        if path == "/":
+            return ("html", PAGE)
+        if path == "/api/agents":
+            return _list()
+        if path == "/api/status":
+            return {"log": JOBS["log"], "running": JOBS["running"]}
+        if path == "/api/summary":
+            from .report import build_summary
+            run = q["run"][0]
+            try:
+                assert re.fullmatch(r"[\w\-]+", run)
+                return build_summary(_runs() / run)
+            except Exception as e:
+                return {"error": str(e)}
+        if path == "/api/file":
+            run, f = q["run"][0], q["file"][0]
+            if not re.fullmatch(r"[\w\-]+", run) or f not in ("report.md", "requirements.md", "scorecard.md", "iteration_log.md", "scorecard.json"):
+                return {"text": "not allowed"}
+            p = _runs() / run / f
+            return {"text": p.read_text() if p.exists() else "(file not found)"}
+        return None
+    if method == "POST":
+        if path == "/api/chat":
+            try:
+                out, tr = _agent(data["agent"]).ask(data["question"])
+                return {**out, "trace": {k: tr.get(k) for k in ("gate", "best_coverage", "retrieved", "tools")}}
+            except Exception as e:
+                return {"error": str(e)}
+        if path == "/api/build":
+            if JOBS["running"]:
+                return {"error": "a build is already running"}
+            docs = (ROOT / data.get("docs", "")).resolve() if data.get("docs") else None
+            if not data.get("brief") or not docs or not docs.is_dir():
+                return {"error": "need a brief and an existing documents folder path"}
+            if SANDBOX_DOCS and not docs.is_relative_to(ROOT.resolve()):
+                return {"error": "on this server the documents folder must be inside the project (e.g. demos/hr/docs)"}
+            name = data.get("out") or "mine"
+            if not re.fullmatch(r"[\w\-]{1,40}", name):
+                return {"error": "run name: letters, digits, - and _ only"}
+            if (_runs() / name).exists() and SANDBOX_DOCS:
+                return {"error": f"run '{name}' already exists - choose another name"}
+            threading.Thread(target=_run_build, args=({**data, "docs": str(docs)},), daemon=True).start()
+            return {"started": True}
+    return None
 
 
 class H(BaseHTTPRequestHandler):
@@ -73,48 +151,18 @@ class H(BaseHTTPRequestHandler):
         self.send_response(200); self.send_header("Content-Type", ctype + "; charset=utf-8")
         self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
 
+    def _reply(self, r):
+        if r is None:
+            return self.send_error(404)
+        return self._send(r[1], "text/html") if isinstance(r, tuple) else self._send(r)
+
     def do_GET(self):
-        u = urlparse(self.path); q = parse_qs(u.query)
-        if u.path == "/":
-            return self._send(PAGE, "text/html")
-        if u.path == "/api/agents":
-            return self._send(_list())
-        if u.path == "/api/status":
-            return self._send({"log": JOBS["log"], "running": JOBS["running"]})
-        if u.path == "/api/summary":
-            from .report import build_summary
-            run = q["run"][0]
-            try:
-                assert re.fullmatch(r"[\w\-]+", run)
-                return self._send(build_summary(ROOT / "runs" / run))
-            except Exception as e:
-                return self._send({"error": str(e)})
-        if u.path == "/api/file":
-            run, f = q["run"][0], q["file"][0]
-            if not re.fullmatch(r"[\w\-]+", run) or f not in ("report.md", "requirements.md", "scorecard.md", "iteration_log.md", "scorecard.json"):
-                return self._send({"text": "not allowed"})
-            p = ROOT / "runs" / run / f
-            return self._send({"text": p.read_text() if p.exists() else "(file not found)"})
-        self.send_error(404)
+        u = urlparse(self.path)
+        self._reply(route("GET", u.path, parse_qs(u.query)))
 
     def do_POST(self):
         data = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
-        if self.path == "/api/chat":
-            try:
-                out, tr = _agent(data["agent"]).ask(data["question"])
-                return self._send({**out, "trace": {k: tr.get(k) for k in ("gate", "best_coverage", "retrieved", "tools")}})
-            except Exception as e:
-                return self._send({"error": str(e)})
-        if self.path == "/api/build":
-            if JOBS["running"]:
-                return self._send({"error": "a build is already running"})
-            if not data.get("brief") or not Path(data.get("docs", "")).is_dir():
-                return self._send({"error": "need a brief and an existing documents folder path"})
-            if not re.fullmatch(r"[\w\-]+", data.get("out") or "mine"):
-                return self._send({"error": "run name: letters, digits, - and _ only"})
-            threading.Thread(target=_run_build, args=(data,), daemon=True).start()
-            return self._send({"started": True})
-        self.send_error(404)
+        self._reply(route("POST", urlparse(self.path).path, None, data))
 
 
 def serve(port=8765, open_browser=True):

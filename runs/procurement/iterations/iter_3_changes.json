@@ -1,0 +1,13 @@
+[
+  {
+    "kind": "runtime",
+    "path": "runtime.multi_source",
+    "old": true,
+    "new": true,
+    "category": "prompt_defect",
+    "why": "multi-document answers cited/used only one source",
+    "addresses": [
+      "MUL-01"
+    ]
+  }
+]

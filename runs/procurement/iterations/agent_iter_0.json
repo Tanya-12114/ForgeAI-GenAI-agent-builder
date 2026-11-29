@@ -43,7 +43,7 @@
     },
     {
       "name": "csv_lookup",
-      "reason": "brief mentions 'part'"
+      "reason": "brief mentions 'prices'"
     }
   ],
   "tools_rejected": [
