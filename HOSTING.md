@@ -5,7 +5,7 @@ The UI is `app.py` (Streamlit). Streamlit is **only** the UI/hosting layer; the 
 ## What to expect on any free host
 - With no model configured, builds and chat run in **offline deterministic mode** (every report says scores are optimistic).
 - **To use a real open model, add a Groq key** (free at https://console.groq.com): set `GROQ_API_KEY` as a secret/environment variable, then pick
-  **Groq Llama 3.1 8B** (or leave **Auto-detect**) in the Model dropdown. Optional: `FORGE_GROQ_MODEL` to change the default model.
+  **Groq (open model)** (or leave **Auto-detect**) in the Model dropdown. Optional: `FORGE_GROQ_MODEL` to change the default model.
   Or host Ollama somewhere reachable and set `OLLAMA_HOST`.
 - Disk is ephemeral and the app sleeps when idle: copy `runs/<name>/` off the server before it sleeps (the committed demo runs ship with the repo).
 - Per-build budget is capped by `FORGE_MAX_SECONDS` (default 900) and `FORGE_MAX_LLM_CALLS` (default 400). Groq's free tier is rate-limited; the client waits and retries on 429.

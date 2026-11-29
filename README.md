@@ -43,7 +43,7 @@ diagnosis are deterministic code, so the pipeline doesn't just trust the model.
 | UI backend | Python (`webui/backend.py`) answers the page's requests |
 | Agent factory | Pure Python standard library, no third-party packages (`forgeai/`) |
 | Retrieval | BM25 keyword search written in the standard library (no embeddings) |
-| Models | Open models through [Groq](https://console.groq.com) (default Llama 3.1 8B, free tier) or a local [Ollama](https://ollama.com) model; with neither, everything runs in offline deterministic mode |
+| Models | Open models through [Groq](https://console.groq.com) (free tier; the client picks a small Llama/Qwen/GPT-OSS model your key can use) or a local [Ollama](https://ollama.com) model; with neither, everything runs in offline deterministic mode |
 | PDF reading | `pypdf` (optional) |
 | Hosting | Streamlit Community Cloud (also works on Hugging Face Spaces and Render) |
 
@@ -67,8 +67,8 @@ To use a real model (recommended; offline scores are optimistic):
 
 ```bash
 export GROQ_API_KEY=...                 # free key from https://console.groq.com
-python3 forge.py build ... --llm groq   # default model llama-3.1-8b-instant; or --llm groq:<model-id>
-./run_demos.sh --llm groq:llama-3.1-8b-instant --judge-llm groq:llama-3.3-70b-versatile   # rebuild both demos with a real model
+python3 forge.py build ... --llm groq   # picks a small open model your key can use; or --llm groq:<model-id>
+./run_demos.sh --llm groq --judge-llm groq:llama-3.3-70b-versatile   # rebuild both demos with a real model
 ```
 
 Use a *different* model as `--judge-llm` to limit self-preference bias. Local alternative: install Ollama, `ollama pull qwen2.5:3b`, use `--llm ollama:qwen2.5:3b`.

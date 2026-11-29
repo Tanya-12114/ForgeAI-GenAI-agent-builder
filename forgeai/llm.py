@@ -82,6 +82,11 @@ class LLM:
     def chat(self, system, user, json_mode=False, temperature=0.0):
         raise NotImplementedError
 
+    def check(self):
+        """Fail fast with a clear message if the model is unusable (wrong name, bad key, server down)."""
+        if not self.offline:
+            self.chat("Reply with the single word OK.", "ping")
+
     def json(self, system, user, retries=1, temperature=0.0):
         if self.offline:
             return None
@@ -142,6 +147,27 @@ class GroqLLM(LLM):
         if not self.key:
             raise LLMError("GROQ_API_KEY is not set")
 
+    PREFERRED = ["llama-3.1-8b-instant", "llama-3.3-70b-versatile", "openai/gpt-oss-20b", "qwen/qwen3-32b",
+                 "gemma2-9b-it", "llama3-8b-8192"]
+    NOT_CHAT = re.compile(r"whisper|tts|guard|playai|embed|orpheus|safeguard|moderation", re.I)
+
+    def available_models(self):
+        req = urllib.request.Request(self.base + "/models", headers={"Authorization": "Bearer " + self.key, "User-Agent": "forgeai/1.0"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return [m["id"] for m in json.loads(r.read()).get("data", []) if not self.NOT_CHAT.search(m.get("id", ""))]
+
+    def _resolve_model(self):
+        """Groq renames/retires models: switch to one this key can actually use (preferring small open models)."""
+        try:
+            ids = self.available_models()
+        except Exception as e:
+            raise LLMError(f"model '{self.model}' not found and the model list could not be fetched: {e}")
+        pick = next((m for m in self.PREFERRED if m in ids and m != self.model), None) or next((m for m in ids if m != self.model), None)
+        if not pick:
+            raise LLMError(f"model '{self.model}' not found and this key has no other chat models (available: {ids})")
+        print(f"[ForgeAI] Groq model '{self.model}' is not available for this key -> using '{pick}'")
+        self.model, self.name = pick, f"groq:{pick}"
+
     def _post(self, body):
         req = urllib.request.Request(self.base + "/chat/completions", data=json.dumps(body).encode(), headers={
             "Content-Type": "application/json", "Authorization": "Bearer " + self.key, "User-Agent": "forgeai/1.0"})
@@ -165,6 +191,13 @@ class GroqLLM(LLM):
                 except Exception:
                     pass
                 last = f"HTTP {e.code} {detail}"
+                if e.code == 404 and "model" in detail and not getattr(self, "_resolved", False):
+                    self._resolved = True
+                    self._resolve_model()
+                    body["model"] = self.model
+                    continue
+                if e.code in (401, 403):
+                    raise LLMError("Groq rejected the API key (HTTP %s) - check GROQ_API_KEY. %s" % (e.code, detail))
                 if e.code == 400 and "response_format" in body:      # JSON mode refused (e.g. prompt lacks the word 'json')
                     body.pop("response_format")
                     continue

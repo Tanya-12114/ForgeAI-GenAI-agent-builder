@@ -145,6 +145,41 @@ class TestGroqBackend(unittest.TestCase):
         finally:
             if old: os.environ["GROQ_API_KEY"] = old
 
+    def test_retired_model_is_replaced_by_an_available_one(self):
+        import http.server, threading
+        from forgeai.llm import GroqLLM
+
+        class H(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *a): pass
+
+            def _send(self, code, obj):
+                d = json.dumps(obj).encode(); self.send_response(code); self.send_header("Content-Length", str(len(d))); self.end_headers(); self.wfile.write(d)
+
+            def do_GET(self):
+                self._send(200, {"data": [{"id": "whisper-large-v3"}, {"id": "llama-3.3-70b-versatile"}]})
+
+            def do_POST(self):
+                b = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                if b["model"] != "llama-3.3-70b-versatile":
+                    return self._send(404, {"error": {"message": "The model `%s` does not exist" % b["model"], "code": "model_not_found"}})
+                self._send(200, {"choices": [{"message": {"content": "OK"}}]})
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=srv.serve_forever, daemon=True).start(); self.addCleanup(srv.shutdown)
+        llm = GroqLLM("llama-3.1-8b-instant", api_key="k", base=f"http://127.0.0.1:{srv.server_port}/openai/v1")
+        llm.check()
+        self.assertEqual(llm.model, "llama-3.3-70b-versatile")
+        self.assertEqual(llm.name, "groq:llama-3.3-70b-versatile")
+
+    def test_build_fails_fast_when_model_is_unusable(self):
+        from forgeai.pipeline import build
+        os.environ["GROQ_API_KEY"] = "k"; os.environ["GROQ_API_BASE"] = "http://127.0.0.1:9/v1"   # nothing listens here
+        try:
+            with self.assertRaises(SystemExit) as cm:
+                build("brief", HR, Path(tempfile.mkdtemp()) / "x", "groq")
+            self.assertIn("model check failed", str(cm.exception))
+        finally:
+            del os.environ["GROQ_API_KEY"]; del os.environ["GROQ_API_BASE"]
+
     def test_get_llm_specs(self):
         from forgeai.llm import get_llm, GroqLLM
         os.environ["GROQ_API_KEY"] = "k"

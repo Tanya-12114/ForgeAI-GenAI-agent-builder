@@ -18,6 +18,13 @@ def build(brief, docs_dir, out_dir, llm_spec="auto", judge_spec=None, answers=No
     llm = get_llm(llm_spec, budget)
     judge_llm = get_llm(judge_spec, budget) if judge_spec else llm
     say = lambda m: print(f"[ForgeAI] {m}")
+    for m in {id(llm): llm, id(judge_llm): judge_llm}.values():       # fail fast instead of silently degrading to heuristics
+        try:
+            m.check()
+        except Exception as e:
+            raise SystemExit(f"model check failed for {m.name}: {e}")
+        if not m.offline:
+            say(f"model ready: {m.name}")
     if llm.offline:
         say("NO LLM REACHABLE -> running in OFFLINE deterministic mode (heuristic stages, extractive agent). "
             "Use --llm groq or --llm ollama:<model> for real runs.")
