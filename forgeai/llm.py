@@ -158,8 +158,8 @@ class GroqLLM(LLM):
         if not self.key:
             raise LLMError("GROQ_API_KEY is not set")
 
-    PREFERRED = ["llama-3.1-8b-instant", "llama-3.3-70b-versatile", "openai/gpt-oss-20b", "qwen/qwen3-32b",
-                 "gemma2-9b-it", "llama3-8b-8192"]
+    PREFERRED = ["llama-3.1-8b-instant", "llama-3.3-70b-versatile", "meta-llama/llama-4-scout-17b-16e-instruct",
+                 "gemma2-9b-it", "llama3-8b-8192", "openai/gpt-oss-20b", "qwen/qwen3-32b"]
     NOT_CHAT = re.compile(r"whisper|tts|guard|playai|embed|orpheus|safeguard|moderation", re.I)
 
     def available_models(self):
@@ -173,10 +173,12 @@ class GroqLLM(LLM):
             ids = self.available_models()
         except Exception as e:
             raise LLMError(f"model '{self.model}' not found and the model list could not be fetched: {e}")
-        pick = next((m for m in self.PREFERRED if m in ids and m != self.model), None) or next((m for m in ids if m != self.model), None)
+        want = os.environ.get("FORGE_GROQ_MODEL")
+        pick = (want if want in ids and want != self.model else None) or next((m for m in self.PREFERRED if m in ids and m != self.model), None) or next((m for m in ids if m != self.model), None)
         if not pick:
             raise LLMError(f"model '{self.model}' not found and this key has no other chat models (available: {ids})")
         print(f"[ForgeAI] Groq model '{self.model}' is not available for this key -> using '{pick}'")
+        print(f"[ForgeAI] models this key can use: {', '.join(ids)}  (set FORGE_GROQ_MODEL to choose another)")
         self.model, self.name = pick, f"groq:{pick}"
 
     _pace_lock, _last = threading.Lock(), [0.0]
@@ -197,12 +199,21 @@ class GroqLLM(LLM):
         with urllib.request.urlopen(req, timeout=120) as r:
             return json.loads(r.read())["choices"][0]["message"]["content"] or ""
 
+    def _tune(self, body):
+        """Reasoning models spend tokens 'thinking': ask for little of it and leave room for the visible answer."""
+        m = body["model"].lower()
+        if "gpt-oss" in m:
+            body["reasoning_effort"] = "low"; body["max_tokens"] = 1500
+        elif "qwen3" in m:
+            body["reasoning_effort"] = "none"; body["max_tokens"] = 1500
+
     def _chat(self, system, user, json_mode=False, temperature=0.0):
         self.budget.tick()
         body = {"model": self.model, "temperature": temperature, "seed": 7, "max_tokens": 600,
                 "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
         if json_mode:
             body["response_format"] = {"type": "json_object"}
+        self._tune(body)
         last = "unknown error"
         for attempt in range(5):
             try:
@@ -218,11 +229,13 @@ class GroqLLM(LLM):
                     self._resolved = True
                     self._resolve_model()
                     body["model"] = self.model
+                    self._tune(body)
                     continue
                 if e.code in (401, 403):
                     raise LLMError("Groq rejected the API key (HTTP %s) - check GROQ_API_KEY. %s" % (e.code, detail))
-                if e.code == 400 and "response_format" in body:      # JSON mode refused (e.g. prompt lacks the word 'json')
-                    body.pop("response_format")
+                if e.code == 400 and ("response_format" in body or "reasoning_effort" in body):
+                    body.pop("response_format", None)               # JSON mode refused (e.g. prompt lacks the word 'json')
+                    body.pop("reasoning_effort", None)              # or the model does not know this option
                     continue
                 if e.code in (429, 500, 502, 503, 504):              # rate limit / transient: honour Retry-After, back off
                     try:
